@@ -1,55 +1,61 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import ArrowRightIcon from "@/assets/arrow-right.svg";
+import CardIcon from "@/assets/card.svg";
+import { formatAmount } from "@/lib/format.ts";
 import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
 
 const locale = resolveLocale(Astro.currentLocale);
-const t = getLocaleDict(locale);
-const appHref = getRelativeLocaleUrl(locale, "/app");
+const { landing: copy, dashboard } = getLocaleDict(locale);
+const amount = (value: number) => formatAmount(value, locale, "MXN");
+const categories = [
+  { name: copy.housing, value: 7200, color: "bg-primary" },
+  { name: copy.food, value: 3600, color: "bg-info" },
+  { name: copy.transport, value: 1800, color: "bg-success" },
+];
+const expenses = categories.reduce((sum, item) => sum + item.value, 0);
+const income = 25000;
 ---
 
-<section
-  class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6"
->
-  <div
-    class="pointer-events-none absolute inset-0 flex items-center justify-center"
-  >
-    <div
-      class="h-150 w-150 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/5"
-    >
+<section class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-14 lg:py-24">
+  <div class="min-w-0">
+    <h1 class="text-balance text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.04] font-bold tracking-tight">{copy.heroTitle}</h1>
+    <p class="mt-6 max-w-lg text-lg leading-relaxed text-string-muted">{copy.heroDescription}</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <a class="landing-action" href={getRelativeLocaleUrl(locale, "/app")}>
+        {copy.ctaStart}<ArrowRightIcon aria-hidden="true" class="size-5" />
+      </a>
+      <a href="#features" class="inline-flex min-h-12 items-center justify-center rounded-lg px-5 font-semibold text-primary-text hover:bg-primary-bg">{copy.ctaMore}</a>
     </div>
   </div>
-  <div class="relative mx-auto max-w-3xl text-center">
-    <h1
-      class="text-5xl font-bold tracking-tight text-string sm:text-6xl lg:text-7xl"
-    >
-      {t.landing.heroTitle}
-      <span
-        class="bg-linear-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent"
-      >
-        {t.landing.heroTitleAccent}</span
-      >
-    </h1>
-    <p class="mt-6 text-lg text-string-muted sm:text-xl">
-      {t.landing.heroDescription}
-    </p>
-    <div class="mt-10 flex items-center justify-center gap-4">
-      <a
-        href={appHref}
-        class="group relative inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-indigo-600 to-purple-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:shadow-xl hover:shadow-indigo-500/30 hover:scale-105 active:scale-100"
-      >
-        {t.landing.ctaStart}
-        <ArrowRightIcon
-          aria-hidden="true"
-          class="h-5 w-5 transition-transform group-hover:translate-x-1"
-        />
-      </a>
-      <a
-        href="#features"
-        class="rounded-xl border border-border bg-panel px-8 py-4 text-lg font-medium text-string transition-colors hover:bg-nav-hover"
-      >
-        {t.landing.ctaMore}
-      </a>
+  <figure class="min-w-0 rounded-2xl border border-border bg-panel p-4 tabular-nums shadow-xl shadow-primary/10 sm:p-7">
+    <figcaption class="flex flex-wrap items-center justify-between gap-2 text-sm text-string-muted">
+      <span class="font-medium">{copy.balance}</span>
+      <span class="rounded-md bg-primary-bg px-2 py-1 text-primary-text">{copy.example}</span>
+    </figcaption>
+    <p class="mt-2 text-[clamp(1.5rem,4vw,2.5rem)] font-bold tracking-tight">{amount(income - expenses)}</p>
+    <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-b border-border pb-5 text-sm">
+      <div><dt>{dashboard.statIncomes}</dt><dd class="font-semibold text-success-text">{amount(income)}</dd></div>
+      <div><dt>{dashboard.statExpenses}</dt><dd class="font-semibold text-danger-text">{amount(expenses)}</dd></div>
+    </dl>
+    <p class="mt-5 font-semibold">{dashboard.categoryExpensesTitle}</p>
+    <dl class="mt-4 space-y-4 text-sm">
+      {categories.map(({ name, value, color }) => (
+        <div class="flex flex-wrap justify-between gap-x-2 gap-y-1">
+          <dt>{name}</dt>
+          <dd class="contents">
+            <span>{amount(value)}</span>
+            <span aria-hidden="true" class="mt-1 h-2 w-full overflow-hidden rounded-full bg-surface-alt">
+              <span class:list={["block h-full rounded-full", color]} style={{ width: (100 * value / expenses) + "%" }}></span>
+            </span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <div class="mt-6 flex flex-wrap items-center gap-3 rounded-xl bg-primary-bg p-3 text-sm">
+      <CardIcon aria-hidden="true" class="size-6 text-primary-text" />
+      <div><p class="font-medium">{copy.card}</p><p class="text-string-muted">{copy.due}</p></div>
+      <strong class="ms-auto">{amount(2150)}</strong>
     </div>
-  </div>
+  </figure>
 </section>

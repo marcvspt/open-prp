@@ -151,7 +151,7 @@ export default function CreditCardSummary({
                   {debt?.currency && calc && !paid && !loading && debt.statement_balance > 0 && !mixedCurrency && (
                     <button
                       onClick={() => { setError(""); setPayDialog({ debt, card }); setPayAmount(""); setPayDate(new Date().toLocaleDateString("sv")); }}
-                      className="px-3 py-1 text-xs font-medium rounded-lg bg-success text-white hover:bg-success-hover transition-colors"
+                      className="px-3 py-1 text-xs font-medium rounded-lg action-success transition-colors"
                     >
                       {t.cta.payCard}
                     </button>
@@ -243,7 +243,7 @@ export default function CreditCardSummary({
                     className="w-full rounded-lg border border-border px-3 py-2 text-sm"
                   />
                 </div>
-                <button disabled={isPaying} onClick={() => void handlePayment()} className="w-full py-2.5 text-sm font-medium rounded-lg bg-primary text-white hover:bg-primary-hover transition-colors">
+                <button disabled={isPaying} onClick={() => void handlePayment()} className="w-full py-2.5 text-sm font-medium rounded-lg action-primary transition-colors">
                   {t.cta.payAll} ({formatAmount(payDialog.debt.statement_balance, locale, payDialog.debt.currency, true)})
                 </button>
                 <div className="flex items-center gap-2">
@@ -268,7 +268,7 @@ export default function CreditCardSummary({
                     <button
                       onClick={() => void handlePayment(Number(payAmount))}
                       disabled={isPaying || !payAmount || !(parseFloat(payAmount) > 0 && parseFloat(payAmount) <= payDialog.debt.statement_balance)}
-                      className="px-4 py-2 text-sm font-medium rounded-lg bg-success text-white hover:bg-success-hover disabled:opacity-50 transition-colors"
+                      className="px-4 py-2 text-sm font-medium rounded-lg action-success disabled:opacity-50 transition-colors"
                     >
                       {t.cta.payCard}
                     </button>

@@ -1,3 +1,4 @@
+import ChartData from "@/components/app/dashboard/ChartData.tsx";
 import { useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Select from "@/components/ui/Select.tsx";
@@ -87,6 +88,15 @@ export default function DailyActivityChart({ groups, preferredCurrency, locale }
             ))}
           </AreaChart>
         </ResponsiveContainer>
+        <ChartData
+          title={t.dashboard.dailyActivityTitle}
+          label={t.dashboard.showData}
+          columns={[t.field.date, ...series.map(item => item.label)]}
+          getRows={() => group.days.map(day => [
+            formatDate(day.date, locale, { day: "numeric", month: "short", year: "numeric" }),
+            ...series.map(({ key }) => formatAmount(day[key])),
+          ])}
+        />
       </div>
     </LocaleProvider>
   );

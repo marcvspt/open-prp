@@ -130,6 +130,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 
 ## UI, formularios y accesibilidad
 
+- Usar `action-primary`, `action-success` y `action-danger` para acciones sólidas con `--color-on-action` en ambos temas. Conservar los enlaces a `#main-content`, los ajustes de movimiento reducido y el atributo inert del menú móvil cerrado. `ChartData.tsx` muestra tablas desplegables en Analíticas para actividad diaria, categorías y métodos de pago con los mismos datos de cada gráfica. Los pasteles mantienen su lista visible.
 - Solo la landing incluye «Apóyame» en el Header: `SupportPopover.astro` usa Popover API nativa en escritorio (capa superior, Escape y clic fuera) y un panel `details`/`summary` dentro del menú móvil, sin depender de Popover API ni de posicionamiento flotante en celular. Ambas variantes comparten `SupportLinks.astro`, con enlaces desde `SITE_LINKS` y textos es/en. `support-popover.ts` posiciona y gestiona el popup de escritorio; `landing-menu.ts` cierra el panel móvil al cerrar el menú o elegir un enlace. No añadirlo al shell de la app.
 
 - Tarjetas: en Resumen, los meses pagados a tiempo usan borde `border-info` y etiqueta `bg-info-bg text-info-text`; los pagos tardíos conservan el indicador `danger`. Historial usa `info` para la etiqueta de pagado. Reutilizar las variantes claro/oscuro existentes; los bordes de meses pendientes siguen indicando proximidad del vencimiento.
@@ -179,6 +180,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 
 - `astro.config.mjs` configura `site: 'https://oprp.marcvspt.tech'` e integra `sitemap()` desde `@astrojs/sitemap`.
 - `BaseLayout.astro` enlaza `/sitemap-index.xml`; `src/pages/robots.txt.ts` expone `robots.txt`, permite rastreo (`Allow: /`) y anuncia el sitemap usando `Astro.site`.
+- La landing presenta un ejemplo estático y localizado de balance, categorías y pago de tarjeta en `Hero.astro`, sin datos de usuario ni consultas. Mantener las imágenes sociales de 1200 × 630 de `public/social-{es,en}.png` sincronizadas con el ejemplo y el idioma. `LandingLayout.astro` publica Open Graph, Twitter Cards y JSON-LD de WebSite y WebApplication. `BaseLayout.astro` enlaza `public/site.webmanifest` y el icono Apple. Al modificar la marca actualizar también los PNG de 180, 192 y 512 px.
 - El sitemap incluye solo `/es` y `/en`. `LandingLayout.astro` emite títulos, descripciones y Open Graph localizados, URL canónica propia y alternates `hreflang` recíprocos. La app y el login se renderizan mediante SSR y declaran `noindex`. Revisar el filtro del sitemap al añadir rutas públicas.
 - No incluir datos privados ni URLs dependientes de sesión en sitemap o feeds. `robots.txt` no sustituye la autenticación ni garantiza exclusión de indexación.
 - **RSS no está implementado**: no hay dependencia `@astrojs/rss` ni endpoint de feed. Sitemap y RSS son mecanismos distintos. No afirmar que existe un feed ni añadirlo sin una necesidad de la tarea.

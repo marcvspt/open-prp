@@ -64,7 +64,7 @@ export default function RecurringPaymentsHistory({ initialData, categories, loca
           <p className="text-sm text-string-muted">{t.empty.history}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table aria-label={t.recurring.historyTitle} className="w-full text-sm">
               <thead>
                 <tr className="text-string-muted text-xs uppercase border-b border-border">
                   <th className="text-left px-3 py-2">{t.table.month}</th>

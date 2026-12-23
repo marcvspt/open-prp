@@ -1,3 +1,4 @@
+import ChartData from "@/components/app/dashboard/ChartData.tsx";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Select from "@/components/ui/Select.tsx";
@@ -33,7 +34,7 @@ export default function CategoryExpensesChart({ groups, preferredCurrency, local
     { key: "transactions", label: t.nav.transactions, color: "var(--color-primary)" },
     { key: "installments", label: t.nav.installments, color: "var(--color-success)" },
     { key: "recurring", label: t.nav.recurringPayments, color: "var(--color-warning)" },
-  ];
+  ] as const;
 
   return (
     <LocaleProvider locale={locale}>
@@ -93,6 +94,14 @@ export default function CategoryExpensesChart({ groups, preferredCurrency, local
             ))}
           </BarChart>
         </ResponsiveContainer>
+        <ChartData
+          title={t.dashboard.categoryExpensesTitle}
+          label={t.dashboard.showData}
+          columns={[t.field.category, ...series.map(item => item.label), t.table.total]}
+          getRows={() => rows.map(row => [
+            row.label, ...series.map(({ key }) => formatAmount(row[key])), formatAmount(row.total),
+          ])}
+        />
       </div>
     </LocaleProvider>
   );

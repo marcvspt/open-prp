@@ -16,7 +16,7 @@ const ctaClass = mobileOnlyCTA ? "sm:hidden" : "";
     <slot name="title-status" />
   </div>
   {createLabel && createModule && (
-    <button data-create={createModule} class={`${ctaClass} px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-hover cursor-pointer`}>{createLabel}</button>
+    <button data-create={createModule} class={`${ctaClass} px-4 py-2 action-primary text-sm rounded-lg cursor-pointer`}>{createLabel}</button>
   )}
   {!createLabel && <slot name="actions" />}
 </div>

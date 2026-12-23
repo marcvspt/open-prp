@@ -2,8 +2,45 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply fixed top-2 left-2 z-[100] -translate-y-28 rounded-lg bg-panel px-4 py-3 text-primary-text focus:translate-y-0;
+  }
+
+  .landing-action {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 font-semibold transition-colors;
+  }
+
+  .action-primary, .landing-action { background: var(--color-primary); }
+  .action-success { background: var(--color-success); }
+  .action-danger { background: var(--color-danger); }
+  .action-primary, .landing-action, .action-success, .action-danger {
+    color: var(--color-on-action);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .action-primary:hover, .landing-action:hover { background: var(--color-primary-hover); }
+  .action-success:hover { background: var(--color-success-hover); }
+  .action-danger:hover { background: var(--color-danger-hover); }
+
+  @media (pointer: coarse) {
+    :is(button, a).action-primary, .action-success, .action-danger { min-height: 2.75rem; }
+  }
+
+  main table { font-variant-numeric: tabular-nums; }
 }
 
 *:focus-visible {
@@ -21,6 +58,7 @@ html {
 }
 
 @theme {
+  --color-on-action: #fff;
   --color-surface: #f9fafb;
   --color-surface-alt: #f3f4f6;
   --color-panel: #ffffff;
@@ -59,6 +97,7 @@ html {
 }
 
 .dark {
+  --color-on-action: #111827;
   --color-surface: #111827;
   --color-surface-alt: #1f2937;
   --color-panel: #1f2937;
@@ -72,7 +111,7 @@ html {
   --color-nav-active-text: #a5b4fc;
   --color-overlay: rgba(0, 0, 0, 0.6);
   --color-primary: #818cf8;
-  --color-primary-hover: #6366f1;
+  --color-primary-hover: #a5b4fc;
   --color-primary-text: #a5b4fc;
   --color-primary-bg: rgba(49, 46, 129, 0.4);
   --color-primary-border: #312e81;
@@ -82,7 +121,7 @@ html {
   --color-success-bg: rgba(20, 83, 45, 0.3);
   --color-success-border: #166534;
   --color-danger: #f87171;
-  --color-danger-hover: #ef4444;
+  --color-danger-hover: #fca5a5;
   --color-danger-text: #fca5a5;
   --color-danger-bg: rgba(127, 29, 29, 0.3);
   --color-danger-border: #7f1d1d;

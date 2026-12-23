@@ -242,7 +242,7 @@ export default function ShoppingList({ initialTab, initialItems, initialLists, i
             <div className="flex items-center justify-end">
               <button
                 onClick={handleNewList}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-primary text-white hover:bg-primary-hover"
+                className="px-4 py-2 text-sm font-medium rounded-lg action-primary"
               >
                 {t.shopping.newList}
               </button>
@@ -322,7 +322,7 @@ export default function ShoppingList({ initialTab, initialItems, initialLists, i
                     <span className="text-xs text-string-muted whitespace-nowrap">{t.shopping.itemCount(listItems.length)}</span>
                     <button
                       onClick={() => handleCompleteList(list.id)}
-                      className="px-3 py-1.5 text-xs font-medium rounded-lg bg-success text-white hover:bg-success-hover"
+                      className="px-3 py-1.5 text-xs font-medium rounded-lg action-success"
                     >
                       {t.shopping.finalizeList}
                     </button>
@@ -398,7 +398,7 @@ export default function ShoppingList({ initialTab, initialItems, initialLists, i
                     />
                     <button
                       onClick={() => handleAddOtro(list.id)}
-                      className="px-4 py-2 text-sm font-medium rounded-lg bg-primary text-white hover:bg-primary-hover"
+                      className="px-4 py-2 text-sm font-medium rounded-lg action-primary"
                     >
                       {t.common.add}
                     </button>

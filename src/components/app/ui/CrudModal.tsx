@@ -29,7 +29,7 @@ export default function CrudModal({ module, fields: fieldsJson, defaultForm: def
           {error && <p role="alert" className="rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-text">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={close} disabled={saving} className="px-4 py-2 text-sm font-medium rounded-lg border border-border bg-surface text-string hover:bg-surface-alt disabled:opacity-50 cursor-pointer">{BTN_CANCEL(t)}</button>
-            <button type="submit" disabled={saving || loading || !loaded} className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-hover disabled:opacity-50 cursor-pointer">{saving ? BTN_SAVING(t) : editingId ? BTN_SAVE(t) : BTN_CREATE(t)}</button>
+            <button type="submit" disabled={saving || loading || !loaded} className="px-4 py-2 action-primary text-sm rounded-lg disabled:opacity-50 cursor-pointer">{saving ? BTN_SAVING(t) : editingId ? BTN_SAVE(t) : BTN_CREATE(t)}</button>
           </div>
         </form>
       </FormModal>
