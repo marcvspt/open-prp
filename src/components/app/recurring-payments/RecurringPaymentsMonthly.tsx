@@ -173,14 +173,14 @@ export default function RecurringPaymentsMonthly({ initialMonth, initialPayments
           <button
             onClick={() => handleTogglePaid(payment.id)}
             disabled={togglingId === payment.id}
-            className="mt-3 w-full px-3 py-2 text-xs font-medium rounded-lg bg-primary text-white hover:bg-primary-hover transition-all disabled:opacity-50 cursor-pointer"
+            className="mt-3 w-full px-3 py-2 text-xs font-medium rounded-lg action-primary transition-all disabled:opacity-50 cursor-pointer"
           >
             {togglingId === payment.id ? "..." : isIncome ? t.cta.markReceived : t.cta.markPaid}
           </button>
         ) : (
           <button
             onClick={() => handleAddToMonth(payment)}
-            className="mt-3 w-full px-3 py-2 text-xs font-medium rounded-lg bg-primary text-white hover:bg-primary-hover transition-all cursor-pointer"
+            className="mt-3 w-full px-3 py-2 text-xs font-medium rounded-lg action-primary transition-all cursor-pointer"
           >
             {t.cta.addToMonth}
           </button>

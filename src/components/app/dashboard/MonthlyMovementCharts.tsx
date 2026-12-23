@@ -1,3 +1,4 @@
+import ChartData from "@/components/app/dashboard/ChartData.tsx";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Select from "@/components/ui/Select.tsx";
@@ -130,6 +131,14 @@ function PaymentMethodBars({ rows, title, color, t, formatAmount, axisAmount }: 
         </ResponsiveContainer>
       ) : (
         <p className="mt-2 text-sm text-string-muted">{t.dashboard.noPaymentMethodMovements}</p>
+      )}
+      {rows.length > 0 && (
+        <ChartData
+          title={title}
+          label={t.dashboard.showData}
+          columns={[t.table.method, t.field.amount]}
+          getRows={() => rows.map(row => [row.label, formatAmount(row.amount)])}
+        />
       )}
     </section>
   );

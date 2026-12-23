@@ -26,11 +26,12 @@ const LANDING_LINKS = getLandingNavigation(t);
     </a>
     <button
       id="mobile-menu-btn"
-      class="flex lg:hidden items-center justify-center w-8 h-8 text-string-muted hover:text-string transition-colors cursor-pointer"
+      class="flex lg:hidden items-center justify-center w-11 h-11 text-string-muted hover:text-string transition-colors cursor-pointer"
       aria-label={t.landing.ariaMenu}
+      aria-controls="mobile-dropdown"
       aria-expanded="false"
     >
-      <svg
+      <svg aria-hidden="true"
         id="hamburger-icon"
         class="w-6 h-6"
         fill="none"
@@ -43,7 +44,7 @@ const LANDING_LINKS = getLandingNavigation(t);
           stroke-width="2"
           d="M4 6h16M4 12h16M4 18h16"></path>
       </svg>
-      <svg
+      <svg aria-hidden="true"
         id="close-icon"
         class="w-6 h-6 hidden"
         fill="none"
@@ -77,20 +78,20 @@ const LANDING_LINKS = getLandingNavigation(t);
         class="flex items-center text-string-muted hover:text-string transition-colors py-1.5"
         aria-label={t.nav.ariaGithub}
       >
-        <GithubIcon class="h-5 w-5" />
+        <GithubIcon aria-hidden="true" class="h-5 w-5" />
       </a>
       <a
         href={loginHref}
-        class="shrink-0 whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
+        class="shrink-0 whitespace-nowrap rounded-lg action-primary px-4 py-2 text-sm font-medium transition-colors"
       >
-        {t.landing.login}
+        {t.common.login}
       </a>
       <ThemeToggle client:load locale={locale} />
       <LocaleSwitcher client:load locale={locale} className="w-32 shrink-0" />
     </nav>
   </div>
   <div
-    id="mobile-dropdown"
+    id="mobile-dropdown" inert
     class="lg:hidden overflow-hidden transition-all duration-300 max-h-0 border-transparent"
   >
     <div
@@ -116,14 +117,14 @@ const LANDING_LINKS = getLandingNavigation(t);
           class="flex items-center gap-2 text-sm text-string-muted hover:text-string transition-colors"
           aria-label={t.nav.ariaGithub}
         >
-          <GithubIcon class="h-5 w-5" />
+          <GithubIcon aria-hidden="true" class="h-5 w-5" />
           {t.nav.ariaGithub}
         </a>
         <a
           href={loginHref}
-          class="inline-block rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
+          class="inline-block rounded-lg action-primary px-4 py-2 text-sm font-medium transition-colors"
         >
-          {t.landing.login}
+          {t.common.login}
         </a>
         <div class="w-36"><ThemeToggle client:load locale={locale} /></div>
         <LocaleSwitcher client:load locale={locale} className="w-36" />

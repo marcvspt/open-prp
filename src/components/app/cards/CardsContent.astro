@@ -98,7 +98,7 @@ const defaultForm = { name: "", type: "credit", max_limit: 0, cutoff_day: 15, pa
     <div data-tab-content="admin" role="tabpanel" id="panel-admin" aria-labelledby="tab-admin" tabindex="0" class:list={["tab-content pt-4", { hidden: initialTab !== "admin" }]}>
       <div class="flex items-center justify-between mb-4">
         <p class="text-sm text-string-muted">{t.cards.allCardsRegistered}</p>
-        <button data-create="cards" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-primary text-white hover:bg-primary-hover cursor-pointer">{t.cta.newCard}</button>
+        <button data-create="cards" class="px-3 py-1.5 text-sm font-medium rounded-lg action-primary cursor-pointer">{t.cta.newCard}</button>
       </div>
       <DataTable columns={[t.table.name, t.table.type, { label: t.table.limit, align: "right" }, { label: t.table.cutoff, align: "center" }, { label: t.table.dueDay, align: "center" }, { label: t.table.actions, align: "right" }]} emptyMessage={t.empty.cards}>
         {cards.map(c => {

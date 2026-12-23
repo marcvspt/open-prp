@@ -1,5 +1,7 @@
 ---
 import LandingLayout from "@/layouts/LandingLayout.astro";
+import { SITE_LINKS } from "@/lib/links.ts";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Hero from "@/components/landing/Hero.astro";
 import FeatureCard from "@/components/landing/FeatureCard.astro";
 import DollarIcon from "@/assets/dollar.svg";
@@ -30,16 +32,31 @@ const FEATURES_INFO = LANDING_FEATURES.map(({ id, icon }) => ({ icon: FEATURE_IC
 
 <LandingLayout>
   <Hero />
-  <section id="features" class="border-t border-border bg-surface-alt py-24">
+  <section id="features" tabindex="-1" class="border-t border-border bg-surface-alt py-16 scroll-mt-16">
     <div class="mx-auto max-w-6xl px-6">
       <h2 class="text-center text-3xl font-bold text-string sm:text-4xl">{t.landing.featuresTitle}</h2>
       <p class="mt-4 text-center text-string-muted">{t.landing.featuresTagline}</p>
-      <div class="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES_INFO.map(({ icon: Icon, title, description }) => (
           <FeatureCard title={title} description={description}>
-            <Icon class="h-6 w-6 text-primary" />
+            <Icon aria-hidden="true" class="h-6 w-6 text-primary" />
           </FeatureCard>
         ))}
+      </div>
+    </div>
+  </section>
+  <section class="mx-auto grid max-w-6xl gap-6 px-6 py-16 lg:grid-cols-[2fr_3fr]">
+    <h2 class="text-3xl font-bold">{t.landing.faq}</h2>
+    <div class="divide-y divide-border">
+      {[[t.landing.qCards, t.landing.aCards], [t.landing.qCurrency, t.landing.aCurrency], [t.landing.qSource, t.landing.aSource]].map(([question, answer]) => (
+        <details>
+          <summary class="cursor-pointer py-4 font-semibold">{question}</summary>
+          <p class="pb-5 leading-relaxed text-string-muted">{answer}</p>
+        </details>
+      ))}
+      <div class="flex flex-wrap items-center gap-5 pt-6">
+        <a class="landing-action" href={getRelativeLocaleUrl(locale, "/app")}>{t.landing.ctaStart}</a>
+        <a class="text-primary-text underline underline-offset-4" href={SITE_LINKS.repository}>{t.landing.source}</a>
       </div>
     </div>
   </section>

@@ -79,7 +79,7 @@ export default function ConfirmDelete({ module, label, description, locale = "es
             type="button"
             onClick={handleConfirm}
             disabled={deleting}
-            className="px-4 py-2 text-sm font-medium rounded-lg bg-danger text-white hover:bg-danger-hover disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 text-sm font-medium rounded-lg action-danger disabled:opacity-50 cursor-pointer"
           >
             {deleting ? BTN_DELETING(t) : BTN_DELETE(t)}
           </button>

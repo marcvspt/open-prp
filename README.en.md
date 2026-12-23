@@ -54,6 +54,10 @@ Installation, development and build commands are run by the user; the agent prov
 
 The project integrates `@astrojs/sitemap` in `astro.config.mjs`, with `site` set to `https://oprp.marcvspt.tech`. The sitemap is generated during the build run by the user; `BaseLayout.astro` links to `/sitemap-index.xml`, and `src/pages/robots.txt.ts` advertises it in `robots.txt` using the configured domain.
 
+The landing page includes an Astro-rendered monthly summary with fictional data, features and frequently asked questions. Open Graph and Twitter Cards use `public/social-es.png` and `public/social-en.png` (1200 × 630). JSON-LD describes the website and web application. The manifest and mobile icons are served from `public/`.
+
+In the app, “View data” opens a table of daily activity, category expenses or amounts by payment method for the selected chart and currency. Pie charts include a list. Both the landing page and app provide a keyboard skip link and respect reduced motion preferences.
+
 The sitemap includes the two prerendered landing pages, `/es` and `/en`. Each publishes a localized title, description and Open Graph metadata, its own canonical URL, and `hreflang` links to both versions. The app and sign-in page declare `noindex`. Review the sitemap filter in `astro.config.mjs` when adding public content.
 
 There is currently no RSS feed or `@astrojs/rss` integration.

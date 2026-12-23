@@ -54,6 +54,10 @@ Los comandos de instalación, desarrollo y build los ejecuta el usuario; el agen
 
 El proyecto integra `@astrojs/sitemap` en `astro.config.mjs`, con `site` configurado como `https://oprp.marcvspt.tech`. El sitemap se genera durante el build que ejecuta el usuario; `BaseLayout.astro` enlaza `/sitemap-index.xml` y la ruta `src/pages/robots.txt.ts` lo anuncia en `robots.txt` usando el dominio configurado.
 
+La portada incluye un resumen mensual de ejemplo renderizado en Astro con datos ficticios, funciones y preguntas frecuentes. Las imágenes para compartir `public/social-es.png` y `public/social-en.png` (1200 × 630) se usan en Open Graph y Twitter Cards. El JSON-LD describe el sitio y la aplicación web. El manifiesto y los iconos móviles se sirven desde `public/`.
+
+En la aplicación, «Ver datos» abre una tabla de actividad diaria, gastos por categoría o importes por método de pago según la gráfica y la moneda seleccionadas. Los gráficos circulares incluyen una lista. La portada y la aplicación ofrecen un enlace para saltar al contenido con el teclado y respetan la preferencia de movimiento reducido.
+
 El sitemap incluye las dos landings prerenderizadas, `/es` y `/en`. Cada una publica un título, una descripción y metadatos Open Graph localizados, así como su canónica y enlaces `hreflang` a ambas versiones. La app y el login declaran `noindex`. Al añadir contenido público revisa el filtro del sitemap en `astro.config.mjs`.
 
 Actualmente no hay feed RSS ni integración `@astrojs/rss`.

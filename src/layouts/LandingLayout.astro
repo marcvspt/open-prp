@@ -8,9 +8,23 @@ import { DEFAULT_LOCALE, getLocaleDict, LOCALES, resolveLocale } from "@/lib/i18
 import { SITE_DATA } from "@/lib/site.ts";
 
 const locale = resolveLocale(Astro.currentLocale);
-const { seoTitle, seoDescription } = getLocaleDict(locale).landing;
+const t = getLocaleDict(locale);
+const { seoTitle, seoDescription, socialAlt } = t.landing;
 const landingUrl = (language: typeof locale) => new URL(getRelativeLocaleUrl(language, "/"), Astro.site ?? Astro.url);
 const canonical = landingUrl(locale);
+const image = new URL(`/social-${locale}.png`, canonical).href;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": ["WebSite", "WebApplication"].map(type => ({
+    "@type": type,
+    name: SITE_DATA.name,
+    url: canonical.href,
+    description: seoDescription,
+    inLanguage: locale,
+    image,
+    ...(type === "WebApplication" && { applicationCategory: "FinanceApplication", operatingSystem: "Any" }),
+  })),
+};
 ---
 
 <BaseLayout title={seoTitle}>
@@ -19,6 +33,17 @@ const canonical = landingUrl(locale);
     <link rel="canonical" href={canonical.href} />
     {LOCALES.map(language => <link rel="alternate" hreflang={language} href={landingUrl(language).href} />)}
     <link rel="alternate" hreflang="x-default" href={landingUrl(DEFAULT_LOCALE).href} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={`${SITE_DATA.name} | ${seoTitle}`} />
+    <meta name="twitter:description" content={seoDescription} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={socialAlt} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_DATA.name} />
     <meta property="og:title" content={`${SITE_DATA.name} | ${seoTitle}`} />
@@ -28,7 +53,8 @@ const canonical = landingUrl(locale);
     <meta property="og:locale:alternate" content={locale === "es" ? "en_US" : "es_MX"} />
   </Fragment>
   <ClerkLocaleBridge client:load locale={locale} />
+  <a class="skip-link" href="#main-content">{t.common.skipContent}</a>
   <Header />
-  <main><slot /></main>
+  <main id="main-content" tabindex="-1" class="pt-16"><slot /></main>
   <Footer />
 </BaseLayout>
