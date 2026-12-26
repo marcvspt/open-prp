@@ -4,7 +4,7 @@ import type { StatementAmounts } from "@/lib/types/card-monthly.ts";
 import type { Cashback } from "@/lib/types/cashback.ts";
 import type { DashboardCardDebt } from "@/lib/types/dashboard.ts";
 import type { Installment } from "@/lib/types/installment.ts";
-import type { RecurringPaymentMonthly } from "@/lib/types/recurring-payment.ts";
+import type { RecurringPaymentMonthlyWithCurrency } from "@/lib/types/recurring-payment.ts";
 import type { Transaction } from "@/lib/types/transaction.ts";
 
 interface CardDebtSources {
@@ -13,7 +13,7 @@ interface CardDebtSources {
   paymentMethodCards: ReadonlyMap<string, string | null>;
   expenses: Pick<Transaction, "payment_method_id" | "amount" | "currency">[];
   installments: Pick<Installment, "payment_method_id" | "monthly_amount" | "currency">[];
-  recurring: Pick<RecurringPaymentMonthly, "payment_method_id" | "amount" | "type" | "is_paid" | "currency">[];
+  recurring: Pick<RecurringPaymentMonthlyWithCurrency, "payment_method_id" | "amount" | "type" | "is_paid" | "currency">[];
   cashback: Pick<Cashback, "card_id" | "amount" | "currency">[];
 }
 

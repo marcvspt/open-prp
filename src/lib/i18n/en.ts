@@ -259,6 +259,7 @@ export const en: Locale = {
     myAccount: "My account",
     ariaMain: "Main navigation",
     ariaGithub: "GitHub",
+    menu: "Menu",
     openMenu: "Open menu",
     closeMenu: "Close menu",
   },
@@ -533,7 +534,6 @@ export const en: Locale = {
     buyMeACoffee: "Buy Me a Coffee",
     githubSponsors: "GitHub Sponsors",
     opensNewTab: "Opens in a new tab",
-    ariaMenu: "Menu",
     developedWith: "Built with",
   },
 

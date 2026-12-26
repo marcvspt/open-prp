@@ -2,13 +2,13 @@ import type { DashboardBalance, DashboardCardDebt } from "@/lib/types/dashboard.
 import type { Transaction } from "@/lib/types/transaction.ts";
 import type { Cashback } from "@/lib/types/cashback.ts";
 import type { Installment } from "@/lib/types/installment.ts";
-import type { RecurringPaymentMonthly } from "@/lib/types/recurring-payment.ts";
+import type { RecurringPaymentMonthlyWithCurrency } from "@/lib/types/recurring-payment.ts";
 
 interface BalanceSources {
   transactions: Pick<Transaction, "currency" | "amount" | "type">[];
   cashback: Pick<Cashback, "currency" | "amount">[];
   installments: Pick<Installment, "currency" | "monthly_amount">[];
-  recurring: Pick<RecurringPaymentMonthly, "currency" | "amount" | "type">[];
+  recurring: Pick<RecurringPaymentMonthlyWithCurrency, "currency" | "amount" | "type">[];
   cardDebts: DashboardCardDebt[];
 }
 

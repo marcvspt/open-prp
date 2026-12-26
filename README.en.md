@@ -14,7 +14,7 @@ Manage your income and expenses, credit cards, recurring payments, installment p
 | **Installments** | Installment purchases with tracking of paid and remaining installments. |
 | **Recurring payments** | Subscriptions and fixed services (Netflix, electricity, internet…). Add them to a month and mark them as paid. Deleting a recurring payment from Manage keeps entries added through the current month and all entries marked as paid. |
 | **Cashback** | Record the refunds your cards give you back. |
-| **Shopping list** | Create lists, add items from your pantry or by hand, mark what you already bought and finish the list. |
+| **Shopping list** | Create lists, add items from your pantry or by hand, mark what you already bought and finish the list. On mobile, tap “From the pantry” to browse products by category and choose which list to add them to. |
 | **Pantry** | Inventory of your pantry with its own categories to know what you have and what you're missing. |
 | **Tasks** | Your to-dos with priority, category and due date. |
 | **Events** | Plan events with dates, location and category. |
@@ -530,6 +530,7 @@ When there are more than ten movements, each pie chart shows the nine largest an
 
 ## Accessibility
 
+- On mobile, the landing page and app share a header with a “Menu” button. The panel slides in from the right and supports keyboard navigation through links and preferences. Press Escape, use the close button or tap outside to dismiss it. Switching languages preserves the linked section, route and filters.
 - Global `:focus-visible` in `global.css`.
 - Decorative icons: `aria-hidden="true"`.
 - Navigation, inputs, buttons without visible text: `aria-label`.

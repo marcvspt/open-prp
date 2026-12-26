@@ -82,6 +82,7 @@ export default function Select({ value, onChange, options, placeholder, required
   }, [highlighted, open]);
 
   function select(val: string) {
+    btnRef.current?.focus({ preventScroll: true });
     onChange(val);
     setOpen(false);
   }
@@ -172,7 +173,7 @@ export default function Select({ value, onChange, options, placeholder, required
           role="listbox"
           aria-label={t.select.ariaOptions}
           style={{ position: "fixed", ...pos, zIndex: 9999 }}
-          className="rounded-lg border border-border bg-panel shadow-lg overflow-y-auto"
+          className="rounded-lg border border-border bg-panel shadow-lg overflow-y-auto wrap-anywhere"
         >
           {options.map((o, i) => (
             <li

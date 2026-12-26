@@ -8,5 +8,5 @@ export const GET: APIRoute = withErrorHandling(async (context) => {
 
   const repo = new CategoryRepository();
   const categories = await repo.findBySections(uid, ["pantry"]);
-  return jsonResponse(categories.map(c => ({ id: c.id, name: c.name, icon: c.icon, color: c.color })));
+  return jsonResponse(categories.map(c => ({ id: c.id, name: c.name, type: c.type, icon: c.icon, color: c.color })));
 });

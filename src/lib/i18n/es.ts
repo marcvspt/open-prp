@@ -260,6 +260,7 @@ export const es = {
     myAccount: "Mi cuenta",
     ariaMain: "Navegación principal",
     ariaGithub: "GitHub",
+    menu: "Menú",
     openMenu: "Abrir menú",
     closeMenu: "Cerrar menú",
   },
@@ -534,7 +535,6 @@ export const es = {
     buyMeACoffee: "Buy Me a Coffee",
     githubSponsors: "GitHub Sponsors",
     opensNewTab: "Se abre en una pestaña nueva",
-    ariaMenu: "Menú",
     developedWith: "Desarrollado con",
   },
 

@@ -14,8 +14,8 @@ const t = getLocaleDict(locale);
 ---
 
 {mobile ? (
-  <details data-support-disclosure class="group w-full max-w-xs text-left">
-    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-primary-text hover:bg-primary-bg [&::-webkit-details-marker]:hidden">
+  <details data-support-disclosure class="group w-full text-left">
+    <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 font-medium text-string hover:bg-primary-bg [&::-webkit-details-marker]:hidden">
       {t.landing.support}
       <ChevronIcon class="h-4 w-4 group-open:rotate-180" aria-hidden="true" />
     </summary>

@@ -7,10 +7,10 @@ export interface Props {
 const { title, description } = Astro.props;
 ---
 
-<div class="rounded-xl border border-border bg-panel p-6">
-  <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary-bg">
+<div class="grid grid-cols-[auto_1fr] gap-x-4 rounded-xl border border-border bg-panel p-4 sm:block sm:p-6">
+  <div class="row-span-2 flex size-10 sm:mb-4 sm:size-12 items-center justify-center rounded-lg bg-primary-bg">
     <slot />
   </div>
   <h3 class="text-lg font-semibold text-string">{title}</h3>
-  <p class="mt-2 text-sm text-string-muted">{description}</p>
+  <p class="mt-1 text-sm sm:mt-2 text-string-muted">{description}</p>
 </div>

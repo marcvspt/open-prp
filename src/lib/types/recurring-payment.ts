@@ -52,6 +52,11 @@ export interface RecurringPaymentMonthly {
   category_name?: string | null;
 }
 
+/** Monthly rows joined to the template that supplies their currency. */
+export interface RecurringPaymentMonthlyWithCurrency extends RecurringPaymentMonthly {
+  currency: string;
+}
+
 export interface RecurringPaymentMonthlyUpdate {
   amount?: number;
   category_id?: string;

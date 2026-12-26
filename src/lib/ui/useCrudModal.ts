@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { apiFetch, apiData, apiErrorMessage } from "@/lib/ui/api-client.ts";
 import { notifyDataChange } from "@/lib/ui/data-refresh.ts";
 import { createDefaultForm, createCrudPayload } from "@/lib/ui/crud-form.ts";
@@ -76,7 +76,7 @@ export function useCrudModal(module: string, fields: readonly Field[], defaults:
     };
   }, [module, fields, defaults, t]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading || savingRef.current || !loaded) return;
     savingRef.current = true;

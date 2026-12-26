@@ -3,6 +3,9 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import ThemeToggle from "@/components/ui/ThemeToggle.tsx";
 import LocaleSwitcher from "@/components/ui/LocaleSwitcher.tsx";
 import SupportPopover from "@/components/landing/SupportPopover.astro";
+import MobileHeader from "@/components/ui/MobileHeader.astro";
+import MenuHeading from "@/components/ui/MenuHeading.astro";
+import ArrowRightIcon from "@/assets/arrow-right.svg";
 import BrandLogo from "@/components/ui/BrandLogo.astro";
 import GithubIcon from "@/assets/github.svg";
 import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
@@ -17,132 +20,42 @@ const loginHref = getRelativeLocaleUrl(locale, "/app/login");
 const LANDING_LINKS = getLandingNavigation(t);
 ---
 
-<header
-  class="fixed top-0 left-0 right-0 z-50 border-b border-border bg-surface/80 backdrop-blur-sm"
->
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-    <a href={homeHref} class="flex shrink-0 items-center">
-      <BrandLogo />
-    </a>
-    <button
-      id="mobile-menu-btn"
-      class="flex lg:hidden items-center justify-center w-11 h-11 text-string-muted hover:text-string transition-colors cursor-pointer"
-      aria-label={t.landing.ariaMenu}
-      aria-controls="mobile-dropdown"
-      aria-expanded="false"
-    >
-      <svg aria-hidden="true"
-        id="hamburger-icon"
-        class="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M4 6h16M4 12h16M4 18h16"></path>
-      </svg>
-      <svg aria-hidden="true"
-        id="close-icon"
-        class="w-6 h-6 hidden"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M6 18L18 6M6 6l12 12"></path>
-      </svg>
-    </button>
-    <nav id="mobile-menu" class="hidden lg:flex items-center gap-4">
-      {
-        LANDING_LINKS.map(({ href, label, external }) => (
-          <a
-            href={href}
-            {...(external ? { target: "_blank", rel: "noopener" } : {})}
-            class="shrink-0 whitespace-nowrap text-sm text-primary-text hover:text-primary transition-colors"
-          >
+<MobileHeader home={homeHref} panel="landing-menu" />
+<div class="lg:fixed lg:inset-x-0 lg:top-0 lg:z-50 lg:border-b lg:border-border lg:bg-surface/90 lg:backdrop-blur-sm">
+  <div class="mx-auto flex max-w-6xl items-center justify-between lg:h-16 lg:px-6">
+    <a href={homeHref} class="hidden shrink-0 lg:block"><BrandLogo /></a>
+    <div id="landing-menu" class="mobile-panel flex flex-col max-lg:bg-panel">
+      <MenuHeading />
+      <nav data-menu-scroll aria-label={t.nav.ariaMain} class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-4 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex-row lg:items-center lg:gap-4 lg:overflow-visible lg:p-0">
+        {LANDING_LINKS.map(({ href, label, external }) => (
+          <a href={href} {...(external ? { target: "_blank", rel: "noopener" } : {})}
+            class="flex min-h-12 items-center justify-between rounded-lg px-3 font-medium text-string hover:bg-primary-bg lg:min-h-0 lg:whitespace-nowrap lg:px-0 lg:text-sm lg:font-normal lg:text-primary-text lg:hover:bg-transparent lg:hover:text-primary">
             {label}
+            {external && <span class="sr-only">{t.landing.opensNewTab}</span>}
+            <ArrowRightIcon aria-hidden="true" class:list={["size-5 text-string-muted lg:hidden", external && "-rotate-45"]} />
           </a>
-        ))
-      }
-      <SupportPopover id="landing-support-desktop" locale={locale} />
-      <a
-        href={SITE_LINKS.repository}
-        target="_blank"
-        rel="noopener"
-        class="flex items-center text-string-muted hover:text-string transition-colors py-1.5"
-        aria-label={t.nav.ariaGithub}
-      >
-        <GithubIcon aria-hidden="true" class="h-5 w-5" />
-      </a>
-      <a
-        href={loginHref}
-        class="shrink-0 whitespace-nowrap rounded-lg action-primary px-4 py-2 text-sm font-medium transition-colors"
-      >
-        {t.common.login}
-      </a>
-      <ThemeToggle client:load locale={locale} />
-      <LocaleSwitcher client:load locale={locale} className="w-32 shrink-0" />
-    </nav>
-  </div>
-  <div
-    id="mobile-dropdown" inert
-    class="lg:hidden overflow-hidden transition-all duration-300 max-h-0 border-transparent"
-  >
-    <div
-      class="border-t border-border bg-surface/95 backdrop-blur-sm px-6 py-4 flex flex-col items-center space-y-3 text-center"
-    >
-      {
-        LANDING_LINKS.map(({ href, label, external }) => (
-          <a
-            href={href}
-            {...(external ? { target: "_blank", rel: "noopener" } : {})}
-            class="text-sm text-primary-text hover:text-primary transition-colors"
-          >
-            {label}
-          </a>
-        ))
-      }
-      <div class="flex w-full flex-col items-center space-y-3 pt-2">
-        <SupportPopover id="landing-support-mobile" locale={locale} mobile />
-        <a
-          href={SITE_LINKS.repository}
-          target="_blank"
-          rel="noopener"
-          class="flex items-center gap-2 text-sm text-string-muted hover:text-string transition-colors"
-          aria-label={t.nav.ariaGithub}
-        >
-          <GithubIcon aria-hidden="true" class="h-5 w-5" />
-          {t.nav.ariaGithub}
+        ))}
+        <div class="hidden lg:block"><SupportPopover id="landing-support-desktop" locale={locale} /></div>
+        <a href={SITE_LINKS.repository} target="_blank" rel="noopener"
+          class="flex min-h-12 items-center gap-2 rounded-lg px-3 font-medium hover:bg-primary-bg lg:min-h-0 lg:p-1.5 lg:text-string-muted lg:hover:text-string">
+          <GithubIcon aria-hidden="true" class="hidden size-5 lg:block" />
+          <span class="lg:sr-only">{t.nav.ariaGithub}</span>
+          <span class="sr-only">{t.landing.opensNewTab}</span>
+          <ArrowRightIcon aria-hidden="true" class="ms-auto size-5 -rotate-45 text-string-muted lg:hidden" />
         </a>
-        <a
-          href={loginHref}
-          class="inline-block rounded-lg action-primary px-4 py-2 text-sm font-medium transition-colors"
-        >
+        <div class="lg:hidden"><SupportPopover id="landing-support-mobile" locale={locale} mobile /></div>
+        <a href={loginHref} class="action-primary my-4 flex min-h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 font-semibold lg:my-0 lg:min-h-10 lg:whitespace-nowrap lg:text-sm">
           {t.common.login}
         </a>
-        <div class="w-36"><ThemeToggle client:load locale={locale} /></div>
-        <LocaleSwitcher client:load locale={locale} className="w-36" />
-      </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 lg:contents">
+          <span class="text-sm text-string-muted lg:hidden">{t.theme.label}</span>
+          <div class="w-36 lg:w-auto"><ThemeToggle client:load locale={locale} /></div>
+        </div>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 lg:contents">
+          <span class="text-sm text-string-muted lg:hidden">{t.language.label}</span>
+          <LocaleSwitcher client:load locale={locale} className="w-36 shrink-0 lg:w-32" />
+        </div>
+      </nav>
     </div>
   </div>
-</header>
-
-<style>
-  #mobile-dropdown.open {
-    max-height: calc(100dvh - 4rem);
-    overflow-y: auto;
-    border-color: var(--color-border);
-  }
-</style>
-
-<script>
-  import { initLandingMenu } from "@/lib/ui/landing-menu.ts";
-
-  document.addEventListener("astro:page-load", () => initLandingMenu());
-</script>
+</div>
