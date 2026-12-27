@@ -17,11 +17,11 @@ const expenses = categories.reduce((sum, item) => sum + item.value, 0);
 const income = 25000;
 ---
 
-<section class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-14 lg:py-24">
+<section class="mx-auto grid max-w-6xl items-center gap-6 px-5 py-8 sm:gap-10 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-14 lg:py-24">
   <div class="min-w-0">
-    <h1 class="text-balance text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.04] font-bold tracking-tight">{copy.heroTitle}</h1>
-    <p class="mt-6 max-w-lg text-lg leading-relaxed text-string-muted">{copy.heroDescription}</p>
-    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+    <h1 class="text-balance text-[clamp(2rem,10vw,2.75rem)] sm:text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.04] font-bold tracking-tight">{copy.heroTitle}</h1>
+    <p class="mt-4 max-w-lg text-base sm:mt-6 sm:text-lg leading-relaxed text-string-muted">{copy.heroDescription}</p>
+    <div class="mt-5 flex flex-col gap-1 sm:mt-8 sm:gap-3 sm:flex-row sm:flex-wrap">
       <a class="landing-action" href={getRelativeLocaleUrl(locale, "/app")}>
         {copy.ctaStart}<ArrowRightIcon aria-hidden="true" class="size-5" />
       </a>
@@ -34,7 +34,7 @@ const income = 25000;
       <span class="rounded-md bg-primary-bg px-2 py-1 text-primary-text">{copy.example}</span>
     </figcaption>
     <p class="mt-2 text-[clamp(1.5rem,4vw,2.5rem)] font-bold tracking-tight">{amount(income - expenses)}</p>
-    <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-b border-border pb-5 text-sm">
+    <dl class="mt-4 flex flex-wrap gap-x-4 gap-y-3 sm:gap-x-8 border-b border-border pb-5 text-sm">
       <div><dt>{dashboard.statIncomes}</dt><dd class="font-semibold text-success-text">{amount(income)}</dd></div>
       <div><dt>{dashboard.statExpenses}</dt><dd class="font-semibold text-danger-text">{amount(expenses)}</dd></div>
     </dl>
@@ -45,15 +45,15 @@ const income = 25000;
           <dt>{name}</dt>
           <dd class="contents">
             <span>{amount(value)}</span>
-            <span aria-hidden="true" class="mt-1 h-2 w-full overflow-hidden rounded-full bg-surface-alt">
+            <span aria-hidden="true" class="mt-1 h-2 w-full overflow-hidden rounded-full bg-border">
               <span class:list={["block h-full rounded-full", color]} style={{ width: (100 * value / expenses) + "%" }}></span>
             </span>
           </dd>
         </div>
       ))}
     </dl>
-    <div class="mt-6 flex flex-wrap items-center gap-3 rounded-xl bg-primary-bg p-3 text-sm">
-      <CardIcon aria-hidden="true" class="size-6 text-primary-text" />
+    <div class="mt-6 flex flex-wrap items-center gap-2 sm:gap-3 rounded-xl bg-primary-bg p-3 text-sm">
+      <CardIcon aria-hidden="true" class="hidden size-6 text-primary-text min-[400px]:block" />
       <div><p class="font-medium">{copy.card}</p><p class="text-string-muted">{copy.due}</p></div>
       <strong class="ms-auto">{amount(2150)}</strong>
     </div>

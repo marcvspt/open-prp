@@ -1,8 +1,8 @@
 import { getDb } from "@/lib/server/db/client.ts";
-import type { RecurringPaymentMonthly, RecurringPaymentMonthlyUpdate } from "@/lib/types/recurring-payment.ts";
+import type { RecurringPaymentMonthlyWithCurrency, RecurringPaymentMonthlyUpdate } from "@/lib/types/recurring-payment.ts";
 
 export class RecurringPaymentMonthlyRepository {
-  async findByMonth(month: string, userId: string, { includeInactivePaid = false } = {}): Promise<RecurringPaymentMonthly[]> {
+  async findByMonth(month: string, userId: string, { includeInactivePaid = false } = {}): Promise<RecurringPaymentMonthlyWithCurrency[]> {
     const result = await getDb().execute({
       sql: `SELECT sm.*, rs.name, rs.default_amount, rs.currency, c.name AS category_name,
             pm.name AS payment_method_name, pm.icon AS payment_method_icon, pm.type AS payment_method_type
@@ -15,7 +15,7 @@ export class RecurringPaymentMonthlyRepository {
             ORDER BY rs.name ASC`,
       args: [month, userId, includeInactivePaid ? 1 : 0],
     });
-    return (result.rows as unknown as RecurringPaymentMonthly[]).map(r => ({
+    return (result.rows as unknown as RecurringPaymentMonthlyWithCurrency[]).map(r => ({
       ...r, amount: Number(r.amount), is_active: Boolean(r.is_active), is_paid: Boolean(r.is_paid),
     }));
   }
@@ -49,7 +49,7 @@ export class RecurringPaymentMonthlyRepository {
     return result.rowsAffected > 0;
   }
 
-  async getHistory(month: string, userId: string): Promise<RecurringPaymentMonthly[]> {
+  async getHistory(month: string, userId: string): Promise<RecurringPaymentMonthlyWithCurrency[]> {
     const result = await getDb().execute({
       sql: `SELECT sm.*, rs.name, rs.default_amount, rs.currency,
             pm.name AS payment_method_name, pm.icon AS payment_method_icon, pm.type AS payment_method_type
@@ -60,7 +60,7 @@ export class RecurringPaymentMonthlyRepository {
             ORDER BY rs.name ASC`,
       args: [userId, month],
     });
-    return (result.rows as unknown as RecurringPaymentMonthly[]).map(r => ({
+    return (result.rows as unknown as RecurringPaymentMonthlyWithCurrency[]).map(r => ({
       ...r, amount: Number(r.amount), is_active: Boolean(r.is_active), is_paid: Boolean(r.is_paid),
     }));
   }

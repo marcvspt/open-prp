@@ -14,7 +14,7 @@ Gestiona tus ingresos y gastos, tarjetas de crédito, pagos recurrentes, compras
 | **Plazos / Cuotas** | Compras a plazos con seguimiento de cuotas pagadas y restantes. |
 | **Pagos recurrentes** | Suscripciones y servicios fijos (Netflix, luz, internet…). Agrégalos al mes y márcalos como pagados. Al eliminar un recurrente desde Administración se conservan los registros agregados hasta el mes actual y todos los pagos marcados como pagados. |
 | **Cashback** | Registra los reembolsos que te devuelven tus tarjetas. |
-| **Lista de compras** | Crea listas, agrega artículos desde tu despensa o a mano, marca lo que ya compraste y finaliza la lista. |
+| **Lista de compras** | Crea listas, agrega artículos desde tu despensa o a mano, marca lo que ya compraste y finaliza la lista. En móvil, toca «Desde la despensa» para ver los productos por categoría y elegir a qué lista agregarlos. |
 | **Despensa** | Inventario de tu despensa con categorías propias para saber qué tienes y qué falta. |
 | **Tareas** | Tus pendientes con prioridad, categoría y fecha de vencimiento. |
 | **Eventos** | Planifica eventos con fechas, ubicación y categoría. |
@@ -529,6 +529,7 @@ Si hay más de diez movimientos, cada pastel muestra los nueve mayores y una úl
 
 ## Accesibilidad
 
+- En móvil, la portada y la aplicación comparten una cabecera con el botón «Menú». El panel se abre desde la derecha y permite recorrer los enlaces y preferencias con el teclado. Se cierra con Escape, el botón de cierre o al tocar fuera. El cambio de idioma conserva la sección enlazada, la ruta y los filtros.
 - `:focus-visible` global en `global.css`.
 - Iconos decorativos: `aria-hidden="true"`.
 - Navegación, inputs, botones sin texto visible: `aria-label`.

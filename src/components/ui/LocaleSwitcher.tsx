@@ -27,7 +27,7 @@ export default function LocaleSwitcher({ locale = "es", className = "w-full" }: 
       }
     }
     const suffix = basePath === "/" ? "" : basePath;
-    window.location.href = `/${value}${suffix}${window.location.search}`;
+    window.location.href = `/${value}${suffix}${window.location.search}${window.location.hash}`;
   };
 
   const options = LOCALES.map((code) => ({ value: code, label: t.language[code] }));

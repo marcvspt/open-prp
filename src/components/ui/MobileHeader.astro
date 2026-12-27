@@ -1,0 +1,24 @@
+---
+import BrandLogo from "@/components/ui/BrandLogo.astro";
+import MenuIcon from "@/assets/menu.svg";
+import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
+
+interface Props { home: string; panel: string }
+const { home, panel } = Astro.props;
+const t = getLocaleDict(resolveLocale(Astro.currentLocale));
+---
+
+<header data-mobile-header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-border bg-panel px-4 lg:hidden">
+  <a href={home} class="flex min-h-11 items-center"><BrandLogo class="h-7" /></a>
+  <button type="button" data-menu-trigger aria-controls={panel} aria-expanded="false" aria-label={t.nav.openMenu}
+    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-primary-bg px-3 text-sm font-semibold text-primary-text hover:bg-nav-hover active:scale-95">
+    <MenuIcon aria-hidden="true" class="size-5" />
+    {t.nav.menu}
+  </button>
+</header>
+<div data-menu-overlay hidden class="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px] lg:hidden"></div>
+
+<script>
+  import { initMobileMenu } from "@/lib/ui/mobile-menu.ts";
+  document.addEventListener("astro:page-load", initMobileMenu);
+</script>

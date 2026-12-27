@@ -217,6 +217,7 @@ export const es = {
     installmentsThisMonth: "Plazos (este mes)",
     recurringPayments: shared.recurringPayments,
     cashback: shared.cashback,
+    debtBreakdown: "Desglose del adeudo",
     monthDebt: "Adeudo del mes",
     paidAmount: "Pagado",
     unpaidBalance: "Saldo no pagado",
@@ -260,6 +261,7 @@ export const es = {
     myAccount: "Mi cuenta",
     ariaMain: "Navegación principal",
     ariaGithub: "GitHub",
+    menu: "Menú",
     openMenu: "Abrir menú",
     closeMenu: "Cerrar menú",
   },
@@ -534,7 +536,6 @@ export const es = {
     buyMeACoffee: "Buy Me a Coffee",
     githubSponsors: "GitHub Sponsors",
     opensNewTab: "Se abre en una pestaña nueva",
-    ariaMenu: "Menú",
     developedWith: "Desarrollado con",
   },
 

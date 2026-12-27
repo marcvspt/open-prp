@@ -1,0 +1,14 @@
+---
+import CloseIcon from "@/assets/close.svg";
+import BrandLogo from "@/components/ui/BrandLogo.astro";
+import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
+const t = getLocaleDict(resolveLocale(Astro.currentLocale));
+---
+
+<div class="flex h-16 shrink-0 items-center justify-between border-b border-border px-4 lg:hidden">
+  <BrandLogo class="h-7" />
+  <button type="button" data-menu-close aria-label={t.nav.closeMenu}
+    class="grid size-11 cursor-pointer place-items-center rounded-xl bg-surface-alt text-string hover:bg-primary-bg hover:text-primary-text">
+    <CloseIcon aria-hidden="true" class="size-5" />
+  </button>
+</div>

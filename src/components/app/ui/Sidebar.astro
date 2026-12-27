@@ -3,6 +3,7 @@ import { Show, UserButton } from "@clerk/astro/components";
 import ThemeToggle from "@/components/ui/ThemeToggle.tsx";
 import LocaleSwitcher from "@/components/ui/LocaleSwitcher.tsx";
 import CurrencySelect from "@/components/app/ui/CurrencySelect.tsx";
+import MenuHeading from "@/components/ui/MenuHeading.astro";
 import BrandLogo from "@/components/ui/BrandLogo.astro";
 import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
 import { getAppNavigation } from "@/lib/navigation.ts";
@@ -46,81 +47,83 @@ const APP_LINKS = getAppNavigation(locale, t).map((group) => ({
 
 <aside
   id="sidebar"
-  aria-label={t.nav.ariaMain}
-  class="invisible fixed left-0 top-0 z-40 flex h-full w-64 -translate-x-full flex-col border-r border-border bg-panel motion-safe:transition-transform motion-safe:duration-300 lg:visible lg:translate-x-0"
+  class="mobile-panel flex flex-col bg-panel lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-64 lg:border-r lg:border-border"
 >
-  <div
-    class="flex h-16 items-center justify-between px-4 border-b border-border shrink-0"
-  >
+  <MenuHeading />
+  <div class="hidden h-16 shrink-0 items-center justify-between border-b border-border px-4 lg:flex">
     <BrandLogo />
-    <button id="sidebar-close" type="button" aria-label={t.nav.closeMenu} class="flex size-10 items-center justify-center rounded-lg text-xl text-nav hover:bg-nav-hover lg:hidden">
-      <span aria-hidden="true">×</span>
-    </button>
     <a
       href={SITE_LINKS.repository}
       target="_blank"
       rel="noopener"
-      class="text-string-muted hover:text-primary transition-colors"
+      class="grid size-11 place-items-center text-string-muted hover:text-primary transition-colors"
       aria-label={t.nav.ariaGithub}
     >
-      <GithubIcon class="w-4 h-4" />
+      <GithubIcon aria-hidden="true" class="w-4 h-4" />
     </a>
   </div>
 
-  <nav aria-label={t.nav.ariaMain} class="flex-1 space-y-1 overflow-y-auto p-2 text-sm">
-    {
-      APP_LINKS.map((group) => (
-        <>
-          {group.title && (
-            <div class="pt-3 pb-1 px-3 text-xs font-semibold text-string-muted uppercase tracking-wider">
-              {group.title}
-            </div>
-          )}
-          {group.links.map(({ url, label, icon: Icon, current }) => (
-            <a
-              href={url}
-              aria-current={current ? "page" : undefined}
-              class={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${current ? "bg-nav-active text-nav-active-text font-medium" : "text-nav hover:bg-nav-hover"}`}
-            >
-              <Icon aria-hidden="true" class="w-5 h-5 shrink-0" />
-              <span>{label}</span>
-            </a>
-          ))}
-        </>
-      ))
-    }
-  </nav>
+  <div data-menu-scroll class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain lg:overflow-visible">
+    <nav aria-label={t.nav.ariaMain} class="flex-1 space-y-1 p-3 text-sm lg:overflow-y-auto lg:p-2">
+      {
+        APP_LINKS.map((group) => (
+          <>
+            {group.title && (
+              <div class="pt-4 pb-1 px-3 text-sm font-semibold text-string-muted lg:text-xs lg:uppercase lg:tracking-wider">
+                {group.title}
+              </div>
+            )}
+            {group.links.map(({ url, label, icon: Icon, current }) => (
+              <a
+                href={url}
+                aria-current={current ? "page" : undefined}
+                class={`flex min-h-12 items-center gap-3 px-3 py-2.5 rounded-xl text-base transition-colors lg:min-h-10 lg:rounded-lg lg:text-sm ${current ? "bg-nav-active text-nav-active-text font-medium" : "text-nav hover:bg-nav-hover"}`}
+              >
+                <Icon aria-hidden="true" class="w-5 h-5 shrink-0" />
+                <span>{label}</span>
+              </a>
+            ))}
+          </>
+        ))
+      }
+      <a href={SITE_LINKS.repository} target="_blank" rel="noopener" class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base text-nav hover:bg-nav-hover lg:hidden">
+        <GithubIcon aria-hidden="true" class="size-5" />
+        {t.nav.ariaGithub}
+        <span class="sr-only">{t.landing.opensNewTab}</span>
+      </a>
+    </nav>
 
-  <div class="border-t border-border p-3 space-y-2 shrink-0">
-    <div class="px-3">
-      <LocaleSwitcher client:load locale={locale} />
-    </div>
-    <div class="px-3">
-      <ThemeToggle client:load locale={locale} />
-    </div>
-    <div class="px-3">
-      <CurrencySelect client:load initialCurrency={preferredCurrency} locale={locale} />
-    </div>
-    <Show when="signed-in">
-      <div
-        class="flex items-center gap-3 px-3 py-2 cursor-pointer"
-        data-user-area
-      >
-        {/* Caja fija: reserva el espacio del avatar (ClerkJS lo monta asíncrono) para evitar layout shift en el footer */}
-        <div
-          class="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-surface-alt"
-          transition:persist="user-button"
-        >
-          <UserButton
-            appearance={{
-              elements: {
-                userButtonAvatarBox: { width: "2rem", height: "2rem" },
-              },
-            }}
-          />
-        </div>
-        <span class="text-xs text-string-muted">{t.nav.myAccount}</span>
+    <div class="shrink-0 space-y-2 border-t border-border p-3 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="px-3">
+        <LocaleSwitcher client:load locale={locale} />
       </div>
-    </Show>
+      <div class="px-3">
+        <ThemeToggle client:load locale={locale} />
+      </div>
+      <div class="px-3">
+        <CurrencySelect client:load initialCurrency={preferredCurrency} locale={locale} />
+      </div>
+      <Show when="signed-in">
+        <div
+          class="flex items-center gap-3 px-3 py-2 cursor-pointer"
+          data-user-area
+        >
+          {/* Caja fija: reserva el espacio del avatar (ClerkJS lo monta asíncrono) para evitar layout shift en el footer */}
+          <div
+            class="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-surface-alt"
+            transition:persist="user-button"
+          >
+            <UserButton
+              appearance={{
+                elements: {
+                  userButtonAvatarBox: { width: "2rem", height: "2rem" },
+                },
+              }}
+            />
+          </div>
+          <span class="text-xs text-string-muted">{t.nav.myAccount}</span>
+        </div>
+      </Show>
+    </div>
   </div>
 </aside>
