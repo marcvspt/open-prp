@@ -5,6 +5,7 @@ import Footer from "@/components/landing/Footer.astro";
 import ClerkLocaleBridge from "@/components/ui/ClerkLocaleBridge.tsx";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { DEFAULT_LOCALE, getLocaleDict, LOCALES, resolveLocale } from "@/lib/i18n/locale.ts";
+import { SITE_LINKS } from "@/lib/links.ts";
 import { SITE_DATA } from "@/lib/site.ts";
 
 const locale = resolveLocale(Astro.currentLocale);
@@ -17,12 +18,20 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": ["WebSite", "WebApplication"].map(type => ({
     "@type": type,
+    "@id": new URL(type === "WebSite" ? "#website" : "#app", canonical).href,
     name: SITE_DATA.name,
     url: canonical.href,
     description: seoDescription,
     inLanguage: locale,
     image,
-    ...(type === "WebApplication" && { applicationCategory: "FinanceApplication", operatingSystem: "Any" }),
+    ...(type === "WebApplication" && {
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Any",
+      isAccessibleForFree: true,
+      license: SITE_LINKS.license,
+      featureList: Object.values(t.landing.features).map(feature => feature.title),
+      isPartOf: { "@id": new URL("#website", canonical).href },
+    }),
   })),
 };
 ---
@@ -40,13 +49,13 @@ const structuredData = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={socialAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${SITE_DATA.name} | ${seoTitle}`} />
+    <meta name="twitter:title" content={`${seoTitle} | ${SITE_DATA.name}`} />
     <meta name="twitter:description" content={seoDescription} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={socialAlt} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_DATA.name} />
-    <meta property="og:title" content={`${SITE_DATA.name} | ${seoTitle}`} />
+    <meta property="og:title" content={`${seoTitle} | ${SITE_DATA.name}`} />
     <meta property="og:description" content={seoDescription} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:locale" content={locale === "es" ? "es_MX" : "en_US"} />

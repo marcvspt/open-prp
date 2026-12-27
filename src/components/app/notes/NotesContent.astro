@@ -58,29 +58,34 @@ const defaultForm = { title: "", content: "", color: "", is_pinned: false };
                   : ""
               }
             >
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-semibold text-string truncate">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="min-w-0 wrap-anywhere font-semibold text-string">
+                  {note.is_pinned && <span class="me-2 rounded bg-primary-bg px-2 py-1 text-xs text-primary-text">{t.field.pinned}</span>}
                   {note.title || t.empty.noTitle}
                 </h3>
                 <div class="flex gap-1 shrink-0">
                   <button
                     data-edit-notes={note.id}
-                    class="text-xs font-medium text-primary hover:text-primary-hover cursor-pointer"
+                    class="min-h-11 rounded-lg px-2 text-sm font-medium text-primary hover:text-primary-hover cursor-pointer"
                   >
                     {BTN_EDIT(t)}
                   </button>
                   <button
                     data-delete-notes={note.id}
-                    class="text-xs font-medium text-danger hover:text-danger-hover cursor-pointer"
+                    class="min-h-11 rounded-lg px-2 text-sm font-medium text-danger hover:text-danger-hover cursor-pointer"
                   >
                     {BTN_DELETE(t)}
                   </button>
                 </div>
               </div>
               {note.content && (
-                <p class="mt-2 text-sm text-nav whitespace-pre-wrap line-clamp-3">
-                  {note.content}
-                </p>
+                <details class="group mt-2">
+                  <summary class="cursor-pointer rounded-lg py-2 text-sm text-primary-text">
+                    {t.field.content}<span class="sr-only"> {note.title || t.empty.noTitle}</span>
+                    <span aria-hidden="true" class="mt-1 line-clamp-3 wrap-anywhere whitespace-pre-wrap text-nav group-open:hidden">{note.content}</span>
+                  </summary>
+                  <p class="wrap-anywhere whitespace-pre-wrap text-sm leading-relaxed text-nav">{note.content}</p>
+                </details>
               )}
               <div class="mt-3 text-xs text-string-muted">
                 {formatDate(note.updated_at, locale)}

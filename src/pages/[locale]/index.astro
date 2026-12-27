@@ -45,10 +45,10 @@ const FEATURES_INFO = LANDING_FEATURES.map(({ id, icon }) => ({ icon: FEATURE_IC
       </div>
     </div>
   </section>
-  <section class="mx-auto grid max-w-6xl gap-4 px-5 py-10 sm:gap-6 sm:px-6 sm:py-16 lg:grid-cols-[2fr_3fr]">
+  <section id="faq" tabindex="-1" class="mx-auto grid max-w-6xl lg:scroll-mt-16 gap-4 px-5 py-10 sm:gap-6 sm:px-6 sm:py-16 lg:grid-cols-[2fr_3fr]">
     <h2 class="text-3xl font-bold">{t.landing.faq}</h2>
     <div class="divide-y divide-border">
-      {[[t.landing.qCards, t.landing.aCards], [t.landing.qCurrency, t.landing.aCurrency], [t.landing.qSource, t.landing.aSource]].map(([question, answer]) => (
+      {[[t.landing.qCards, t.landing.aCards], [t.landing.qCurrency, t.landing.aCurrency], [t.landing.qData, t.landing.aData], [t.landing.qSource, t.landing.aSource]].map(([question, answer]) => (
         <details>
           <summary class="cursor-pointer py-4 font-semibold">{question}</summary>
           <p class="pb-5 leading-relaxed text-string-muted">{answer}</p>

@@ -11,7 +11,7 @@ export interface Props {
 }
 
 const { title } = Astro.props;
-const pageTitle = title ? `${SITE_DATA.name} | ${title}` : SITE_DATA.name;
+const pageTitle = title ? `${title} | ${SITE_DATA.name}` : SITE_DATA.name;
 const locale = resolveLocale(Astro.currentLocale);
 ---
 
@@ -22,7 +22,7 @@ const locale = resolveLocale(Astro.currentLocale);
     <meta name="viewport" content="width=device-width" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#f9fafb" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <title>{pageTitle}</title>
     <ClientRouter />
@@ -39,6 +39,7 @@ const locale = resolveLocale(Astro.currentLocale);
             (t === "system" &&
               window.matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.classList.toggle("dark", dark);
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#111827" : "#f9fafb");
         }
         applyTheme();
         document.addEventListener("astro:after-swap", applyTheme);

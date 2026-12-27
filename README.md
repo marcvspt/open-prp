@@ -126,7 +126,7 @@ src/
     landing/              → Componentes de la landing
   layouts/
     BaseLayout.astro      → <head>, ClientRouter, tema, título
-    AppLayout.astro       → Sidebar + main + PWA
+    AppLayout.astro       → Sidebar + main
     LandingLayout.astro   → Header + slot + Footer
   lib/
     modules/{modulo}/     → Repositorios y lógica de dominio
@@ -196,11 +196,11 @@ const t = getLocaleDict(locale);
 - Las rutas `/api/*` no llevan prefijo de locale.
 - **Redirecciones entre idiomas**: `LocaleSwitcher` (`src/components/ui/LocaleSwitcher.tsx`, isla `client:load`) usa el `Select` custom y navega a `/{locale}{basePath}` conservando el query string.
 
-Reglas de prerender: solo la landing `[locale]/index.astro` está prerenderizada (`export const prerender = true` + `getStaticPaths`). Todo `/app/*` es SSR porque depende de auth y base de datos.
+El build prerenderiza la landing `[locale]/index.astro` en ambos idiomas y el archivo público `/robots.txt`. Todo `/app/*` usa SSR porque depende de la autenticación y la base de datos.
 
 ## Autenticación / Middleware
 
-`src/middleware.ts` — `clerkMiddleware` desde `@clerk/astro/server`:
+`src/middleware.ts` deja pasar las páginas prerenderizadas sin cargar los secretos de Turso y Clerk. Para SSR y API carga `src/lib/server/request-middleware.ts`, que usa `clerkMiddleware` de `@clerk/astro/server`.
 
 1. Clerk valida la sesión.
 2. `findOrCreate(clerkId)` crea el usuario local si no existe.
@@ -522,12 +522,14 @@ Si hay más de diez movimientos, cada pastel muestra los nueve mayores y una úl
 
 ## PWA
 
-- Activa solo en `/es/app/*` y `/en/app/*`.
-- `AppLayout` inyecta vía `slot="head"`: manifest link, theme-color y meta tags.
-- `public/sw.js` (cache `open-prp-v3`): no precachea HTML. Las navegaciones (`mode: "navigate"` o `Accept: text/html`, incluyendo el fetch del `ClientRouter`) van siempre a red — el HTML SSR + auth nunca se sirve de cache. Cachea solo assets estáticos de la app (`/_astro/` y subrecursos de `/es/app/*` y `/en/app/*`) con stale-while-revalidate y purga caches antiguas en `activate`.
-- `public/manifest.webmanifest`: `scope: "/"` (para cubrir `/es/app/*` y `/en/app/*`), `start_url: "/es/app/dashboard"`, `display: standalone`.
+`BaseLayout.astro` enlaza `public/site.webmanifest` y el icono de Apple. El color del navegador sigue el tema. El manifiesto usa `display: browser`. El proyecto no incluye un service worker ni ofrece acceso sin conexión.
 
 ## Accesibilidad
+
+- El resumen de Pagos recurrentes separa las plantillas, los registros, los conteos y los saldos por moneda. Si hay varias monedas, puedes cambiar entre ellas. El mes visible identifica los datos cargados. Si falla la consulta, puedes reintentarla antes de modificar registros.
+- Las tablas de Transacciones, Plazos, Cashback, Despensa, Tarjetas, Categorías, Métodos de pago y Pagos recurrentes muestran cada registro con etiquetas y acciones táctiles en móvil. Los formularios se abren desde abajo y mantienen visible el botón de cierre.
+- Plazos separa el saldo restante por moneda y muestra el mes de los datos. En Tarjetas, el desglose del adeudo se abre con un toque o con el teclado. Las notas se pueden leer completas sin editarlas.
+- El pie de la portada agrupa perfiles del autor, enlaces rápidos, recursos y licencia. La sección de preguntas frecuentes explica dónde se guardan los datos.
 
 - En móvil, la portada y la aplicación comparten una cabecera con el botón «Menú». El panel se abre desde la derecha y permite recorrer los enlaces y preferencias con el teclado. Se cierra con Escape, el botón de cierre o al tocar fuera. El cambio de idioma conserva la sección enlazada, la ruta y los filtros.
 - `:focus-visible` global en `global.css`.
@@ -561,7 +563,3 @@ Para usar `pnpm check`, agrega las dependencias de desarrollo con `pnpm add -D -
 - Adapter: `@astrojs/netlify` (serverless functions).
 - `@libsql/client/web` compatible con Netlify Functions.
 - Site: `https://oprp.marcvspt.tech`.
-
-## Créditos
-
-Desarrollado con [OpenCode](https://opencode.ai).

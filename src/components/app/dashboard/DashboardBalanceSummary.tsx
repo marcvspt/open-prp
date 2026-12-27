@@ -45,21 +45,21 @@ export default function DashboardBalanceSummary({ balances, preferredCurrency, h
           <dl className="grid grid-cols-2 md:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]">
             <div className="min-w-0 border-border bg-surface/50 p-4 sm:p-5 max-md:col-span-2 max-md:border-b md:border-e">
               <dt className="text-sm font-semibold text-string">{t.dashboard.statBalance}</dt>
-              <dd className={`mt-1 wrap-anywhere text-3xl font-bold tracking-tight tabular-nums sm:text-4xl ${net >= 0 ? "text-success-text" : "text-danger-text"}`}>
+              <dd className={`mt-1 wrap-anywhere text-[clamp(1.5rem,7vw,1.875rem)] font-bold tracking-tight tabular-nums sm:text-4xl ${net >= 0 ? "text-success-text" : "text-danger-text"}`}>
                 {format(net)}
               </dd>
             </div>
             {cashFlow.map(({ label, amount, color }) => (
-              <div key={label} className="min-w-0 p-4 not-last:border-e not-last:border-border sm:p-5">
+              <div key={label} className="min-w-0 p-3 not-last:border-e not-last:border-border sm:p-5">
                 <dt className="text-sm font-medium text-string-muted">{label}</dt>
-                <dd className={`mt-1 wrap-anywhere text-lg font-semibold tabular-nums sm:text-xl ${color}`}>{format(amount)}</dd>
+                <dd className={`mt-1 wrap-anywhere text-base font-semibold min-[400px]:text-lg tabular-nums sm:text-xl ${color}`}>{format(amount)}</dd>
               </div>
             ))}
           </dl>
           <dl className="grid grid-cols-2 border-t border-border">
             {commitments.map(({ label, amount }) => (
-              <div key={label} className="min-w-0 px-4 py-3 first:border-e first:border-border sm:px-5 md:flex md:items-baseline md:justify-between md:gap-3">
-                <dt className="text-xs font-medium text-string-muted">{label}</dt>
+              <div key={label} className="min-w-0 px-3 py-3 first:border-e first:border-border sm:px-5 md:flex md:items-baseline md:justify-between md:gap-3">
+                <dt className="text-sm font-medium text-string-muted">{label}</dt>
                 <dd className="mt-1 min-w-0 wrap-anywhere text-base font-semibold tabular-nums text-string md:mt-0">{format(amount)}</dd>
               </div>
             ))}

@@ -69,6 +69,7 @@ export default function TabBarWithMonth({ tabs, initialTab, defaultTab, ariaLabe
   return (
     <LocaleProvider locale={locale}>
       <TabBar
+        locale={locale}
         tabs={tabs}
         initialTab={initialTab}
         defaultTab={defaultTab}

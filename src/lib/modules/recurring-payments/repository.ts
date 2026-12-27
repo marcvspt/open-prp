@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/server/db/client.ts";
 import { nextSeq, scopedFindById, insertRow, now, type SqlValue } from "@/lib/server/db/utils.ts";
 import { currentMonthStr } from "@/lib/date.ts";
-import type { RecurringPayment, RecurringPaymentInput, RecurringPaymentMonthly, RecurringPaymentMonthlyUpdate } from "@/lib/types/recurring-payment.ts";
+import type { RecurringPayment, RecurringPaymentInput, RecurringPaymentMonthly, RecurringPaymentMonthlyWithCurrency, RecurringPaymentMonthlyUpdate } from "@/lib/types/recurring-payment.ts";
 
 export function isValidRecurringPaymentDay(value: unknown): boolean {
   return value == null || (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 31);
@@ -126,7 +126,7 @@ export class RecurringPaymentRepository {
     return { ...row, amount: Number(row.amount), is_active: Boolean(row.is_active), is_paid: Boolean(row.is_paid) };
   }
 
-  async getHistory(userId: string, fromMonth: string, toMonth: string): Promise<RecurringPaymentMonthly[]> {
+  async getHistory(userId: string, fromMonth: string, toMonth: string): Promise<RecurringPaymentMonthlyWithCurrency[]> {
     const result = await getDb().execute({
       sql: `SELECT sm.*, rs.name, rs.default_amount, rs.currency
             FROM recurring_payment_monthly sm
@@ -135,7 +135,7 @@ export class RecurringPaymentRepository {
             ORDER BY sm.month DESC, rs.name ASC`,
       args: [userId, fromMonth, toMonth],
     });
-    return (result.rows as unknown as RecurringPaymentMonthly[]).map(r => ({
+    return (result.rows as unknown as RecurringPaymentMonthlyWithCurrency[]).map(r => ({
       ...r, amount: Number(r.amount), is_active: Boolean(r.is_active), is_paid: Boolean(r.is_paid),
     }));
   }

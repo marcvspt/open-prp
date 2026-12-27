@@ -68,8 +68,8 @@ export default function TabBar({ tabs, initialTab, defaultTab, ariaLabel, onChan
   return (
     <LocaleProvider locale={locale}>
       <div ref={containerRef}>
-        <div className="flex md:hidden items-center gap-2 mb-4">
-          <div className="flex-1">
+        <div className="flex md:hidden items-stretch gap-2 [&_div_div]:h-full [&_button]:h-full">
+          <div className="min-w-0 flex-1">
             <Select
               value={activeTab}
               onChange={activate}
@@ -77,7 +77,7 @@ export default function TabBar({ tabs, initialTab, defaultTab, ariaLabel, onChan
               ariaLabel={ariaLabel}
             />
           </div>
-          {monthSelector && <div className="shrink-0">{monthSelector}</div>}
+          {monthSelector && <div className="min-w-0 flex-1 sm:flex-none">{monthSelector}</div>}
         </div>
         <div className={`hidden md:flex items-end justify-between gap-2 border-b border-border ${monthSelector ? "pb-0" : ""}`}>
           <div className="flex gap-0" role="tablist" aria-label={ariaLabel}>

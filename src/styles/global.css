@@ -18,7 +18,6 @@
 @layer components {
   @media (width < 64rem) {
     html:has([data-menu-trigger]) { scroll-padding-top: 4rem; }
-    html:has([data-menu-trigger][aria-expanded="true"]) { overflow: hidden; }
 
     .mobile-panel {
       @apply invisible fixed top-0 right-0 z-50 h-dvh w-[min(22rem,calc(100%_-_2rem))] translate-x-full shadow-xl;
@@ -62,6 +61,45 @@
 
   main table { font-variant-numeric: tabular-nums; }
 }
+
+.record-label { display: none; }
+
+@media (width < 48rem) {
+  .record-table, .record-table tbody { display: block; }
+  .record-table thead { @apply sr-only; }
+  .record-table tbody tr {
+    @apply grid gap-2 border-border px-4 pt-4 pb-2 last:border-0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record-table td {
+    @apply flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 p-0 text-left whitespace-normal wrap-anywhere;
+  }
+  .record-table .record-label {
+    @apply block font-sans text-sm font-normal text-string-muted;
+  }
+  .record-table [data-column="date"] { @apply text-sm font-normal text-string-muted; }
+  .record-table :is([data-column="description"], [data-column="item"], [data-column="name"]) {
+    @apply text-base font-semibold;
+  }
+  .record-table :is([data-column="amount"], [data-column="total"], [data-column="fee"]) {
+    @apply font-sans text-base font-semibold tabular-nums;
+  }
+  .record-table [data-column="actions"] {
+    @apply mt-1 grid grid-cols-2 gap-2 border-t border-border pt-2;
+  }
+  .record-table [data-column="actions"]:not(:has(button)) { display: none; }
+  .record-table [data-column="actions"] button {
+    @apply m-0 min-h-11 rounded-lg text-sm;
+  }
+  .record-table [data-column="actions"] button:first-child { @apply bg-primary-bg text-primary-text; }
+  .record-table [data-column="actions"] button:last-child { @apply text-danger-text hover:bg-danger-bg; }
+  main :is(button[aria-haspopup="listbox"], input[type="search"], [role="dialog"] input:not([type="checkbox"]), [role="dialog"] textarea) {
+    min-height: 2.75rem;
+  }
+  main :is(input[type="search"], [role="dialog"] input, [role="dialog"] textarea) { font-size: 1rem; }
+}
+
+html:has([role="dialog"][aria-modal="true"]) { overflow: hidden; }
 
 *:focus-visible {
   outline: 2px solid var(--color-primary);

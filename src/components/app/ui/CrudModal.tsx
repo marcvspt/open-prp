@@ -18,16 +18,16 @@ export default function CrudModal({ module, fields: fieldsJson, defaultForm: def
 
   return (
     <LocaleProvider locale={locale}>
-      <FormModal open={open} onClose={close} title={editingId ? t.common.editSingular(titleSingular) : t.common.newSingular(titleSingular)}>
+      <FormModal busy={saving} open={open} onClose={close} title={editingId ? t.common.editSingular(titleSingular) : t.common.newSingular(titleSingular)}>
         <form onSubmit={handleSubmit} className="space-y-4" aria-busy={loading || saving}>
           {loading && <LoadingSpinner label={t.common.loading} />}
-          {loaded && <fieldset disabled={saving} className="space-y-4">
+          {loaded && <fieldset disabled={saving} className="min-w-0 space-y-4">
             {fields.filter(field => isFieldVisible(field, form)).map(field => (
               <CrudField key={field.name} field={field} id={`${id}-${field.name}`} value={form[field.name]} onChange={value => setVal(field.name, value)} />
             ))}
           </fieldset>}
           {error && <p role="alert" className="rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-text">{error}</p>}
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="grid grid-cols-2 gap-2 pt-2 sm:flex sm:justify-end [&_button]:min-h-11">
             <button type="button" onClick={close} disabled={saving} className="px-4 py-2 text-sm font-medium rounded-lg border border-border bg-surface text-string hover:bg-surface-alt disabled:opacity-50 cursor-pointer">{BTN_CANCEL(t)}</button>
             <button type="submit" disabled={saving || loading || !loaded} className="px-4 py-2 action-primary text-sm rounded-lg disabled:opacity-50 cursor-pointer">{saving ? BTN_SAVING(t) : editingId ? BTN_SAVE(t) : BTN_CREATE(t)}</button>
           </div>

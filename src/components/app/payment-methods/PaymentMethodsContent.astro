@@ -59,7 +59,7 @@ const defaultForm = {
     createLabel={t.cta.newPaymentMethod}
     createModule="payment-methods"
   />
-  <DataTable
+  <DataTable ariaLabel={t.page.paymentMethods}
     columns={[
       t.table.name,
       t.table.type,
@@ -73,36 +73,36 @@ const defaultForm = {
       items.map((m) => {
         const isSystem = m.type === "global" || m.type === "card";
         return (
-          <tr class="hover:bg-nav-hover">
-            <td class="px-4 py-3 font-medium">{displayPaymentMethodName(m, t)}</td>
-            <td class="px-4 py-3">
+          <tr role="row" class="hover:bg-nav-hover">
+            <td role="cell" data-column="name" class="px-4 py-3 font-medium">{displayPaymentMethodName(m, t)}</td>
+            <td role="cell" data-column="type" class="px-4 py-3"><span aria-hidden="true" class="record-label">{t.table.type}</span>
               <span
                 class={`text-xs font-medium px-2 py-0.5 rounded ${typeColors[m.type] || "bg-surface-alt text-string-muted"}`}
               >
                 {typeLabels[m.type] || m.type}
               </span>
             </td>
-            <td class="px-4 py-3 text-center">{m.icon || "-"}</td>
-            <td class="px-4 py-3">
+            <td role="cell" data-column="icon" class="px-4 py-3 text-center"><span aria-hidden="true" class="record-label">{t.table.icon}</span>{m.icon || "-"}</td>
+            <td role="cell" data-column="color" class="px-4 py-3"><span aria-hidden="true" class="record-label">{t.table.color}</span>
               <span
                 class="inline-block w-5 h-5 rounded-full border border-border"
                 style={{ backgroundColor: m.color || "#6366f1" }}
               />
             </td>
-            <td class="px-4 py-3 text-right space-x-2">
+            <td role="cell" data-column="actions" class="px-4 py-3 text-right space-x-2">
               {!isSystem && (
                 <>
                   <button
                     data-edit-payment-methods={m.id}
                     class="text-primary hover:text-primary-hover text-xs font-medium cursor-pointer"
                   >
-                    {BTN_EDIT(t)}
+                    {BTN_EDIT(t)}<span class="sr-only"> {displayPaymentMethodName(m, t)}</span>
                   </button>
                   <button
                     data-delete-payment-methods={m.id}
                     class="text-danger hover:text-danger-hover text-xs font-medium cursor-pointer"
                   >
-                    {BTN_DELETE(t)}
+                    {BTN_DELETE(t)}<span class="sr-only"> {displayPaymentMethodName(m, t)}</span>
                   </button>
                 </>
               )}

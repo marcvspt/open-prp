@@ -1,4 +1,5 @@
 ---
+import { formatAmount } from "@/lib/format.ts";
 import type { Field } from "@/lib/types/crud.ts";
 import { BTN_EDIT, BTN_DELETE } from "@/lib/i18n/general-fields.ts";
 import { getLocaleDict, type LocaleCode } from "@/lib/i18n/locale.ts";
@@ -100,20 +101,20 @@ const defaultForm = { name: "", type: "credit", max_limit: 0, cutoff_day: 15, pa
         <p class="text-sm text-string-muted">{t.cards.allCardsRegistered}</p>
         <button data-create="cards" class="px-3 py-1.5 text-sm font-medium rounded-lg action-primary cursor-pointer">{t.cta.newCard}</button>
       </div>
-      <DataTable columns={[t.table.name, t.table.type, { label: t.table.limit, align: "right" }, { label: t.table.cutoff, align: "center" }, { label: t.table.dueDay, align: "center" }, { label: t.table.actions, align: "right" }]} emptyMessage={t.empty.cards}>
+      <DataTable ariaLabel={t.page.cards} columns={[t.table.name, t.table.type, { label: t.table.limit, align: "right" }, { label: t.table.cutoff, align: "center" }, { label: t.table.dueDay, align: "center" }, { label: t.table.actions, align: "right" }]} emptyMessage={t.empty.cards}>
         {cards.map(c => {
           const typeLabel = c.type === "credit" ? t.badge.credit : c.type === "debit" ? t.badge.debit : t.badge.voucher;
-          const typeColor = c.type === "credit" ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300" : c.type === "debit" ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300";
+          const typeColor = c.type === "credit" ? "bg-info-bg text-info-text" : c.type === "debit" ? "bg-success-bg text-success-text" : "bg-warning-bg text-warning-text";
           return (
-          <tr class="hover:bg-nav-hover">
-            <td class="px-4 py-3"><span class="flex items-center gap-2">{c.color && <span class="w-3 h-3 rounded-full" style={{ backgroundColor: c.color }} />}{c.name}</span></td>
-            <td class="px-4 py-3"><span class={`text-xs font-medium px-2 py-0.5 rounded ${typeColor}`}>{typeLabel}</span></td>
-            <td class="px-4 py-3 text-right font-mono text-success">{c.max_limit != null ? `$${Number(c.max_limit).toFixed(2)}` : "—"}</td>
-            <td class="px-4 py-3 text-center text-xs font-semibold">{c.cutoff_day != null ? resolveCutoffDate(c.cutoff_day) : "—"}</td>
-            <td class="px-4 py-3 text-center text-xs font-semibold">{c.cutoff_day != null && c.payment_due_day != null ? resolvePaymentDueDate(c.cutoff_day, c.payment_due_day) : "—"}</td>
-            <td class="px-4 py-3 text-right space-x-2">
-              <button data-edit-cards={c.id} class="text-primary hover:text-primary-hover text-xs font-medium cursor-pointer">{BTN_EDIT(t)}</button>
-              <button data-delete-cards={c.id} class="text-danger hover:text-danger-hover text-xs font-medium cursor-pointer">{BTN_DELETE(t)}</button>
+          <tr role="row" class="hover:bg-nav-hover">
+            <td role="cell" data-column="name" class="px-4 py-3"><span class="flex items-center gap-2">{c.color && <span class="w-3 h-3 rounded-full" style={{ backgroundColor: c.color }} />}{c.name}</span></td>
+            <td role="cell" data-column="type" class="px-4 py-3"><span aria-hidden="true" class="record-label">{t.table.type}</span><span class={`text-xs font-medium px-2 py-0.5 rounded ${typeColor}`}>{typeLabel}</span></td>
+            <td role="cell" data-column="limit" class="px-4 py-3 text-right font-mono text-success"><span aria-hidden="true" class="record-label">{t.table.limit}</span>{c.max_limit != null ? formatAmount(Number(c.max_limit), locale, null) : "—"}</td>
+            <td role="cell" data-column="cutoff" class="px-4 py-3 text-center text-xs font-semibold"><span aria-hidden="true" class="record-label">{t.table.cutoff}</span>{c.cutoff_day != null ? resolveCutoffDate(c.cutoff_day) : "—"}</td>
+            <td role="cell" data-column="dueDay" class="px-4 py-3 text-center text-xs font-semibold"><span aria-hidden="true" class="record-label">{t.table.dueDay}</span>{c.cutoff_day != null && c.payment_due_day != null ? resolvePaymentDueDate(c.cutoff_day, c.payment_due_day) : "—"}</td>
+            <td role="cell" data-column="actions" class="px-4 py-3 text-right space-x-2">
+              <button data-edit-cards={c.id} class="text-primary hover:text-primary-hover text-xs font-medium cursor-pointer">{BTN_EDIT(t)}<span class="sr-only"> {c.name}</span></button>
+              <button data-delete-cards={c.id} class="text-danger hover:text-danger-hover text-xs font-medium cursor-pointer">{BTN_DELETE(t)}<span class="sr-only"> {c.name}</span></button>
             </td>
           </tr>
           );

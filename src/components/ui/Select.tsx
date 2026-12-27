@@ -19,11 +19,12 @@ interface SelectProps {
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  triggerId?: string;
   ariaLabel?: string;
   fitWidest?: boolean;
 }
 
-export default function Select({ value, onChange, options, placeholder, required, disabled, className, ariaLabel, fitWidest }: SelectProps) {
+export default function Select({ triggerId, value, onChange, options, placeholder, required, disabled, className, ariaLabel, fitWidest }: SelectProps) {
   const t = useLocaleDict();
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
@@ -128,6 +129,7 @@ export default function Select({ value, onChange, options, placeholder, required
   return (
     <div ref={ref} className={`relative ${className ?? ""}`} onKeyDown={onKeyDown}>
       <button
+        id={triggerId}
         ref={btnRef}
         type="button"
         role="combobox"
@@ -147,7 +149,7 @@ export default function Select({ value, onChange, options, placeholder, required
           bg-panel`}
       >
         {selected?.icon && <span className="w-4 h-4 shrink-0">{selected.icon}</span>}
-        <span className="flex-1 text-left">{display}</span>
+        <span className="min-w-0 flex-1 wrap-anywhere text-left">{display}</span>
         <ChevronIcon aria-hidden="true" className={`w-4 h-4 text-string-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {fitWidest && (
@@ -181,7 +183,7 @@ export default function Select({ value, onChange, options, placeholder, required
               id={`${id}-opt-${i}`}
               role="option"
               aria-selected={o.value === value}
-               className={`flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition-colors
+               className={`flex min-h-11 items-center gap-2 px-3 py-2 text-sm cursor-pointer sm:min-h-0 transition-colors
                 ${o.value === value ? "bg-primary-bg text-primary-text font-medium" : ""}
                 ${highlighted === i ? "bg-nav-hover" : ""}
                 text-string`}

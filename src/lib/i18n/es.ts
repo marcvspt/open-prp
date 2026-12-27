@@ -53,6 +53,7 @@ export const es = {
     retry: "Reintentar",
     edit: "Editar",
     delete: "Eliminar",
+    close: "Cerrar",
     cancel: "Cancelar",
     save: "Guardar",
     saveBtn: "Crear",
@@ -520,7 +521,7 @@ export const es = {
     qSource: "¿Dónde puedo revisar el código?",
     aSource: "Open PRP está disponible en GitHub bajo la licencia GPL-3.0.",
     source: "Ver el repositorio",
-    socialAlt: "Open PRP con un ejemplo de balance mensual.",
+    socialAlt: "Open PRP en marzo. Ingresos de 25,000 MXN y gastos de 12,600 MXN dejan un balance de 12,400 MXN.",
     features: {
       transactions: { title: shared.transactions, description: "Registra ingresos y gastos con categorías personalizadas." },
       cards: { title: shared.cards, description: "Consulta tus tarjetas, fechas de corte y pagos mensuales." },
@@ -536,7 +537,12 @@ export const es = {
     buyMeACoffee: "Buy Me a Coffee",
     githubSponsors: "GitHub Sponsors",
     opensNewTab: "Se abre en una pestaña nueva",
-    developedWith: "Desarrollado con",
+    quickLinks: "Enlaces rápidos",
+    resources: "Recursos",
+    licenseIntro: "Código bajo la licencia",
+    footerDescription: "Una aplicación de código abierto para organizar tus gastos, tarjetas, pagos y compras del día a día.",
+    qData: "¿Dónde se guardan mis datos?",
+    aData: "Clerk gestiona el inicio de sesión. Open PRP guarda tu perfil y los registros que creas en Turso. El sitio se aloja en Netlify. El navegador recuerda tus preferencias de tema y moneda.",
   },
 
   select: {

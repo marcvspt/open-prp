@@ -17,12 +17,13 @@ import {
   paymentMethodField,
   categoryField,
 } from "@/lib/i18n/form-fields.ts";
-import { CURRENCY_SYMBOL, BTN_EDIT, BTN_DELETE } from "@/lib/i18n/general-fields.ts";
+import { formatAmount } from "@/lib/format.ts";
+import { BTN_EDIT, BTN_DELETE } from "@/lib/i18n/general-fields.ts";
 import { getLocaleDict, type LocaleCode } from "@/lib/i18n/locale.ts";
 import { FILTER_ALL_MONTHS } from "@/lib/i18n/filter-fields.ts";
 import { displayCategoryName } from "@/lib/i18n/category-labels.ts";
 import { displayPaymentMethodName } from "@/lib/i18n/payment-method-labels.ts";
-import { currentMonthStr, lastYearWindow } from "@/lib/date.ts";
+import { currentMonthStr, isAvailableMonth, lastYearWindow } from "@/lib/date.ts";
 
 interface Props {
   userId: string;
@@ -34,7 +35,7 @@ const t = getLocaleDict(locale);
 const rpRepo = new RecurringPaymentRepository();
 const paramMonth = Astro.url.searchParams.get("month");
 const urlMonth =
-  paramMonth && /^\d{4}-\d{2}$/.test(paramMonth) ? paramMonth : "";
+  paramMonth && isAvailableMonth(paramMonth, Astro.locals.createdAt) ? paramMonth : "";
 const selectedMonth = urlMonth || currentMonthStr();
 const { from: fromMonth, to: nextMonth } = lastYearWindow(
   Astro.locals.createdAt,
@@ -55,7 +56,6 @@ const initialTab =
 const allRecurringCategories = svcCategories;
 const pmMap = Object.fromEntries(paymentMethods.map((pm) => [pm.id, pm]));
 const catMap = Object.fromEntries(allRecurringCategories.map((c) => [c.id, c]));
-const currencySymbol = CURRENCY_SYMBOL;
 const fields: Field[] = [
   fieldType(t),
   {
@@ -116,6 +116,8 @@ const defaultForm = {
       <RecurringPaymentsMonthly
         client:load
         initialMonth={selectedMonth}
+        preferredCurrency={Astro.locals.user?.preferred_currency ?? "MXN"}
+        createdAt={Astro.locals.createdAt}
         initialPayments={JSON.stringify(items)}
         initialMonthly={JSON.stringify(monthlyItems)}
         locale={locale}
@@ -144,7 +146,6 @@ const defaultForm = {
           t.table.description,
           { label: t.table.amount, align: "right" },
           t.table.type,
-          t.table.currency,
           t.table.method,
           t.table.category,
           t.field.recurringScheduledDay,
@@ -155,16 +156,13 @@ const defaultForm = {
       >
         {
           items.map((s) => (
-            <tr class="hover:bg-nav-hover">
-              <td class="px-4 py-3 font-medium">{s.name}</td>
-              <td
-                class={`px-4 py-3 text-right font-mono ${s.type === "income" ? "text-success" : "text-danger"}`}
-              >
-                {s.type === "income" ? "+" : "-"}
-                {currencySymbol[s.currency] || "$"}
-                {Number(s.default_amount).toFixed(2)}
+            <tr role="row" class="hover:bg-nav-hover">
+              <td role="cell" data-column="description" class="px-4 py-3 font-medium">{s.name}</td>
+              <td role="cell" data-column="amount" class={`px-4 py-3 text-right font-mono ${s.type === "income" ? "text-success" : "text-danger"}`}
+              ><span aria-hidden="true" class="record-label">{t.table.amount}</span>
+                {formatAmount(s.type === "income" ? Number(s.default_amount) : -Number(s.default_amount), locale, s.currency, true)}
               </td>
-              <td class="px-4 py-3">
+              <td role="cell" data-column="type" class="px-4 py-3"><span aria-hidden="true" class="record-label">{t.table.type}</span>
                 <span
                   class={`text-xs px-2 py-0.5 rounded font-medium ${s.type === "income" ? "bg-success-bg text-success-text" : "bg-danger-bg text-danger-text"}`}
                 >
@@ -173,17 +171,14 @@ const defaultForm = {
                     : t.badge.expense}
                 </span>
               </td>
-              <td class="px-4 py-3 text-xs text-string-muted">
-                {currencySymbol[s.currency] || "$"} {s.currency || "MXN"}
-              </td>
-              <td class="px-4 py-3">
+              <td role="cell" data-column="method" class="px-4 py-3"><span aria-hidden="true" class="record-label">{t.table.method}</span>
                 <span class="text-xs bg-surface-alt px-2 py-0.5 rounded">
                   {pmMap[s.payment_method_id]
                     ? `${pmMap[s.payment_method_id].icon || "💳"} ${displayPaymentMethodName(pmMap[s.payment_method_id], t)}`
                     : "-"}
                 </span>
               </td>
-              <td class="px-4 py-3">
+              <td role="cell" data-column="category" class="px-4 py-3"><span aria-hidden="true" class="record-label">{t.table.category}</span>
                 {s.category_id ? (
                   <span class="text-xs bg-surface-alt px-2 py-0.5 rounded">
                     {catMap[s.category_id]
@@ -194,19 +189,19 @@ const defaultForm = {
                   "-"
                 )}
               </td>
-              <td class="px-4 py-3 tabular-nums">{s.scheduled_day ?? "—"}</td>
-              <td class="px-4 py-3 text-right space-x-2">
+              <td role="cell" data-column="recurringScheduledDay" class="px-4 py-3 tabular-nums"><span aria-hidden="true" class="record-label">{t.field.recurringScheduledDay}</span>{s.scheduled_day ?? "—"}</td>
+              <td role="cell" data-column="actions" class="px-4 py-3 text-right space-x-2">
                 <button
                   data-edit-recurring-payments={s.id}
                   class="text-primary hover:text-primary-hover text-xs font-medium cursor-pointer"
                 >
-                  {BTN_EDIT(t)}
+                  {BTN_EDIT(t)}<span class="sr-only"> {s.name}</span>
                 </button>
                 <button
                   data-delete-recurring-payments={s.id}
                   class="text-danger hover:text-danger-hover text-xs font-medium cursor-pointer"
                 >
-                  {BTN_DELETE(t)}
+                  {BTN_DELETE(t)}<span class="sr-only"> {s.name}</span>
                 </button>
               </td>
             </tr>

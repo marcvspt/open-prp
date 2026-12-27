@@ -22,7 +22,7 @@ if (userId) return Astro.redirect(dashboardUrl);
 <BaseLayout title={`${t.common.login}`}>
   <meta slot="head" name="robots" content="noindex" />
   <main class="flex items-center justify-center min-h-dvh bg-surface px-4 py-8">
-    <div class="text-center space-y-4">
+    <div class="w-full max-w-xs text-center space-y-4">
       <h1 class="flex justify-center"><BrandLogo class="h-10" /></h1>
       <p class="text-string-muted">{SITE_DATA.fullName}</p>
       <div class="flex flex-wrap justify-center gap-2">
@@ -41,16 +41,16 @@ if (userId) return Astro.redirect(dashboardUrl);
           >
         </SignUpButton>
       </div>
-      <div class="flex items-center justify-center gap-3 pt-6 flex-wrap">
+      <div class="grid grid-cols-2 gap-2 border-t border-border mt-7 pt-5">
+        <div class="min-w-0"><ThemeToggle client:load locale={locale} /></div>
+        <div class="min-w-0">
+          <LocaleSwitcher client:load locale={locale} className="w-full" />
+        </div>
         <a
           href={homeUrl}
-          class="text-sm text-string-muted hover:text-primary transition-colors"
+          class="col-span-2 inline-flex min-h-11 items-center justify-self-center px-3 text-sm text-string-muted underline-offset-4 hover:underline hover:text-primary-text"
           >{t.common.backHome}</a
         >
-        <div class="w-36"><ThemeToggle client:load locale={locale} /></div>
-        <div class="w-36">
-          <LocaleSwitcher client:load locale={locale} className="w-36" />
-        </div>
       </div>
     </div>
   </main>
