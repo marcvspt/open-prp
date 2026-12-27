@@ -13,5 +13,6 @@ export const { GET, POST } = createIndexRoutes(new TransactionRepository(), {
     month: params.month,
     ...getDateRange(params, context.locals.createdAt),
   }),
+  usePreferredCurrency: true,
   validateCreate: (body, userId) => validateTransactionWrite(body, userId, true),
 });

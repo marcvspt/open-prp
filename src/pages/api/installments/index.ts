@@ -19,6 +19,7 @@ export const { GET, POST } = createIndexRoutes({
     month: params.month,
     ...getDateRange(params, context.locals.createdAt),
   }),
+  usePreferredCurrency: true,
   validateCreate: (body) =>
     !body.description || !body.total_amount || !body.monthly_amount || !body.total_months || !body.start_date || !body.payment_method_id
       ? "installment-fields-required"

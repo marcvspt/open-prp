@@ -8,7 +8,6 @@ import { TransactionRepository } from "@/lib/modules/transactions/repository.ts"
 import { PaymentMethodRepository } from "@/lib/modules/payment-methods/repository.ts";
 import { CategoryRepository } from "@/lib/modules/transactions/categories.ts";
 import {
-  fieldTypeCurrency,
   fieldType,
   paymentMethodField,
   categoryField,
@@ -70,7 +69,6 @@ const fields: Field[] = [
     required: true,
     step: "0.01",
   },
-  fieldTypeCurrency(t),
   paymentMethodField(t, paymentMethods),
   categoryField(t, txCategories),
 ];
@@ -78,7 +76,6 @@ const defaultForm = {
   type: "expense",
   description: "",
   amount: 0,
-  currency: "MXN",
   payment_method_id: paymentMethods[0]?.id ?? "",
   category_id: "",
   date: "",

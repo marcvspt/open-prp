@@ -89,12 +89,13 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Todo texto traducible UI vive en `es.ts` y `en.ts`; añadir ambos antes de usarlo. La identidad invariable de marca se comparte desde `site.ts`. Consumir con `t = getLocaleDict(locale)` o `useLocaleDict()`, nunca importar `es` para leer etiquetas en componentes. No añadir un `texts.ts` paralelo.
 - Strings dinámicos como funciones del diccionario; strings compartidos en el objeto interno `shared`. Clases, IDs, atributos `data-*` y query params no son textos UI.
 - Usar helpers de `form-fields.ts`, `filter-fields.ts` y `general-fields.ts` parametrizados con `t`; no duplicar fields ni etiquetas reutilizables inline.
-- Pasar locale a `monthLabel`, `formatDate` y `formatDateTime`. El cambio de idioma conserva ruta, query string y hash.
+- Pasar locale a `monthLabel`, `formatDate` y `formatDateTime`. El cambio de idioma conserva ruta, query string y hash. En la landing usar las rutas canónicas `/es/` y `/en/` con barra final.
 - Datos de sistema en inglés, minúsculas y kebab-case; datos del usuario se conservan exactamente como los escribió. Display mediante `displayCategoryName` y `displayPaymentMethodName`.
 
 ## Autenticación y secretos
 
 - `src/middleware.ts` omite la sesión en rutas prerenderizadas y carga `src/lib/server/request-middleware.ts` dinámicamente para SSR y API. Mantener los imports de secretos y repositorios fuera del punto de entrada estático para que generar las landings no requiera secretos.
+- `requiresAppSession` compara rutas con y sin barra final. Si falla la resolución del usuario, detener la solicitud antes de renderizar la app (503) o ejecutar la API (500 JSON). El fallo de sincronización opcional del perfil no invalida un usuario ya resuelto.
 - Middleware Clerk resuelve el usuario y expone `userId`, `createdAt` y `user` en locals. Sin sesión, protege las rutas app excepto login y redirige al login localizado; las landings son públicas.
 - Sincronizar perfil desde Clerk solo si falta email o display_name; evitar una llamada remota en cada request.
 - Localización Clerk mediante `getClerkLocalization` y `ClerkLocaleBridge`. `UserButton` usa `/es/app/login` al cerrar sesión.
@@ -151,10 +152,13 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Estilizar el campo y el desplegable de los `<select>` y los `<input list>` con `<datalist>` usados en búsquedas o filtros. Aplicar los tokens del proyecto a la tipografía, el espaciado, el contraste y los estados de foco y selección. Preferir el control nativo cuando permita aplicar ese diseño en los navegadores objetivo. Para `<select>`, comprobar el soporte de `appearance: base-select` y `::picker(select)` antes de usarlos.
 - Si el control nativo no permite estilizar el desplegable como requiere el diseño, crear o reutilizar un componente accesible. Para autocompletar una selección única mientras se escribe, usar un [combobox editable](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/). Mantener el contrato del campo, incluido si admite texto libre o exige una opción de la lista. Verificar etiqueta accesible, foco visible, navegación y selección con teclado, cierre con Escape y uso con lector de pantalla y en móvil.
 - Usar selección única por defecto. Habilitar la selección múltiple cuando se solicite, con `<select multiple>` si cumple el diseño y la interacción o con una [lista de selección múltiple accesible](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/). Si se necesitan ambos modos en un componente personalizado, reutilizar el mismo componente con un modo configurable.
+- En `Select`, escribir un prefijo resalta una opción sin cambiar el valor. Repetir la inicial recorre las coincidencias. Enter o Espacio confirma y Escape cierra solo la lista. Al cruzar `lg`, cerrar los desplegables del menú para que no queden visibles fuera del panel.
 - Mantener `Select` para el filtro de mes y `MultiSelect` en los filtros existentes de selección múltiple. En esos filtros, tener seleccionadas todas las opciones equivale a no restringir los resultados.
 - Cuando se solicite «Seleccionar todo», añadir una acción accesible separada de las opciones. Indicar si abarca los resultados filtrados o la lista completa y aplicarla solo a las opciones habilitadas dentro de ese alcance.
 - `MultiSelect` enfoca la lista al abrir, usa `aria-selected` y muestra marcas decorativas. La acción masiva se ubica fuera de la lista y abarca todas sus opciones habilitadas. Los desplegables de selección comparten el cálculo de posición.
-- Orden de formulario: fecha → tipo → descripción → montos → moneda → método de pago/tarjeta → categoría → específicos. Usar helpers de campos.
+- `Preferences.astro` comparte el enlace de idioma (globo y código de destino) y el interruptor claro/oscuro. Seguir el sistema hasta que se guarde una elección.
+- `CurrencySelect` guarda la moneda global en la cuenta. En las altas de transacciones, cashback, plazos y pagos recurrentes, `createIndexRoutes` usa `usePreferredCurrency` para tomarla de `locals.user`. Omitir la moneda del formulario y del payload CRUD para conservar la original en edición.
+- Orden de formulario: fecha → tipo → descripción → montos → método de pago/tarjeta → categoría → específicos. Usar helpers de campos.
 - `required: true` muestra asterisco rojo y debe corresponder a `NOT NULL`. Decimales como raw string hasta submit; color picker de ancho completo, sin reset.
 - Labels e inputs con `htmlFor`/`id`. Modales con `role="dialog"`, `aria-modal`, `aria-labelledby`, focus trap, Escape y autofocus. `DataTable` requiere `ariaLabel`.
 - Disparadores CRUD: `data-create="module"`, `data-edit-{module}="id"`. CTA móvil junto al título, a la derecha.
@@ -196,7 +200,8 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 ## Entrega y validación
 
 - `pnpm test` ejecuta `tests/**/*.test.ts` con `node:test`. `tests/register-alias.mjs` resuelve `@/` durante las pruebas. Las pruebas de persistencia de tarjetas usan una base libSQL en memoria con cuentas ficticias y las de Dashboard cubren el balance por moneda.
-- `pnpm check` ejecuta `astro check`. Cuando falten sus dependencias de desarrollo, el propietario las agrega con `pnpm add -D --save-exact @astrojs/check typescript@5.9.3` y actualiza el lockfile con pnpm.
+- En push y pull request, `.github/workflows/ci.yml` ejecuta pruebas, build con clave pública ficticia de Clerk y `pnpm run test:site`. Mantener `tests/site.test.mjs` separado de las pruebas unitarias porque lee las portadas, robots y sitemap de `dist/` después de compilar. No usar secretos de producción en CI. `pnpm check` ejecuta `astro check` y queda fuera de CI hasta validar su compatibilidad con TypeScript 7.
+- `.github/workflows/security.yml` ejecuta pnpm audit (umbral alto), Bearer y TruffleHog en push y pull request. Mantener el escaneo de secretos sin red ni verificación y mostrar solo detector, archivo y commit de cada hallazgo.
 - Revisar archivos afectados y diff, respetando cambios previos del usuario. No revertir modificaciones ajenas.
 - Explicar qué cambió y cualquier limitación real. Para validaciones de ejecución, dar al usuario el comando exacto y esperar su salida para corregir errores.
 - No afirmar que un build, instalación, prueba CRUD o despliegue pasó si el usuario no proporcionó el resultado.

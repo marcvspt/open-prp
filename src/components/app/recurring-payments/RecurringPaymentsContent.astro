@@ -12,7 +12,6 @@ import { RecurringPaymentMonthlyRepository } from "@/lib/modules/recurring-payme
 import { CategoryRepository } from "@/lib/modules/transactions/categories.ts";
 import { PaymentMethodRepository } from "@/lib/modules/payment-methods/repository.ts";
 import {
-  fieldTypeCurrency,
   fieldType,
   paymentMethodField,
   categoryField,
@@ -71,7 +70,6 @@ const fields: Field[] = [
     required: true,
     step: "0.01",
   },
-  fieldTypeCurrency(t),
   paymentMethodField(t, paymentMethods),
   categoryField(t, allRecurringCategories),
   { name: "scheduled_day", label: t.field.recurringScheduledDay, type: "number", min: 1, max: 31, step: "1" },
@@ -79,7 +77,6 @@ const fields: Field[] = [
 const defaultForm = {
   name: "",
   default_amount: 0,
-  currency: "MXN",
   type: "expense",
   payment_method_id: paymentMethods[0]?.id ?? "",
   category_id: "",

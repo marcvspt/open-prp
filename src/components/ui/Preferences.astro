@@ -1,0 +1,58 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import GlobeIcon from "@/assets/globe.svg";
+import MoonIcon from "@/assets/moon.svg";
+import SunIcon from "@/assets/sun.svg";
+import { getLocaleDict, type LocaleCode } from "@/lib/i18n/locale.ts";
+
+interface Props { locale: LocaleCode }
+const { locale } = Astro.props;
+const t = getLocaleDict(locale);
+const other = locale === "es" ? "en" : "es";
+const path = Astro.url.pathname.replace(/^\/(es|en)(?=\/|$)/, "") || "/";
+const href = (path === "/" ? `/${other}/` : getRelativeLocaleUrl(other, path)) + Astro.url.search;
+---
+
+<div class="flex shrink-0 items-center justify-center gap-4">
+  <a href={href} hreflang={other} data-locale-link data-astro-reload
+    aria-label={`${other.toUpperCase()} · ${t.language[other]}`} title={t.language[other]}
+    class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 text-xs font-semibold text-string hover:text-primary-text">
+    <GlobeIcon class="size-4" aria-hidden="true" />
+    <span lang={other}>{other.toUpperCase()}</span>
+  </a>
+  <button type="button" role="switch" aria-checked="false" aria-label={t.theme.darkMode}
+    data-theme-toggle data-light-label={t.theme.light} data-dark-label={t.theme.dark}
+    class="inline-grid size-11 cursor-pointer place-items-center rounded-md border border-border bg-surface text-primary-text hover:border-primary hover:bg-panel">
+    <MoonIcon class="size-[18px] dark:hidden" aria-hidden="true" />
+    <SunIcon class="hidden size-[18px] dark:block" aria-hidden="true" />
+  </button>
+</div>
+
+<script>
+  import { applyTheme, initThemeSync, saveTheme } from "@/lib/ui/theme.ts";
+
+  function syncLocaleLinks() {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-locale-link]")) {
+      link.search = location.search;
+      link.hash = location.hash;
+    }
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    syncLocaleLinks();
+    applyTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+  });
+  window.addEventListener("hashchange", syncLocaleLinks);
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target instanceof Element && event.target.closest("[data-locale-link]")) syncLocaleLinks();
+  }, true);
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("[data-locale-link]")) syncLocaleLinks();
+    if (!event.target.closest("[data-theme-toggle]")) return;
+    const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    saveTheme(next);
+    applyTheme(next);
+  }, true);
+  initThemeSync();
+</script>

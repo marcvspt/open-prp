@@ -10,5 +10,6 @@ export const { GET, POST } = createIndexRoutes(new CashbackRepository(), {
     month: params.month,
     ...getDateRange(params, context.locals.createdAt),
   }),
+  usePreferredCurrency: true,
   validateCreate: (body, userId) => validateCashbackWrite(body, userId, true),
 });

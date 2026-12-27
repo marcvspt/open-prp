@@ -1,7 +1,7 @@
 {
   "name": "open-prp",
   "type": "module",
-  "version": "1.18.1",
+  "version": "1.18.2",
   "license": "GPL-3.0-only",
   "engines": {
     "node": ">=24.0.0"
@@ -12,6 +12,7 @@
     "check": "astro check",
     "preview": "astro preview",
     "test": "node --import ./tests/register-alias.mjs --test \"tests/**/*.test.ts\"",
+    "test:site": "node --test tests/site.test.mjs",
     "astro": "astro",
     "db:seed:dev": "node --env-file=.env.development db/seed.js",
     "db:seed:prod": "node --env-file=.env.production db/seed.js"

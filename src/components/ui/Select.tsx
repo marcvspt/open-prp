@@ -33,6 +33,7 @@ export default function Select({ triggerId, value, onChange, options, placeholde
   const ref = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const search = useRef({ prefix: "", time: 0 });
   const measureRef = useRef<HTMLDivElement>(null);
   const id = useId();
 
@@ -51,12 +52,11 @@ export default function Select({ triggerId, value, onChange, options, placeholde
     return () => ro.disconnect();
   }, [fitWidest, options]);
 
-  useEffect(() => {
-    if (!open) { setHighlighted(-1); setPos(null); return; }
-    const idx = options.findIndex(o => o.value === value);
-    setHighlighted(idx >= 0 ? idx : 0);
+  function openList(index = options.findIndex(o => o.value === value)) {
+    setHighlighted(index >= 0 ? index : 0);
     if (btnRef.current) setPos(getDropdownPosition(btnRef.current));
-  }, [open]);
+    setOpen(true);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -66,10 +66,15 @@ export default function Select({ triggerId, value, onChange, options, placeholde
     function reposition() {
       if (btnRef.current) setPos(getDropdownPosition(btnRef.current));
     }
+    // A menu can disappear at the desktop breakpoint while its portal stays mounted.
+    const desktop = ref.current?.closest(".mobile-panel") ? matchMedia("(min-width: 64rem)") : null;
+    const closeList = () => setOpen(false);
+    desktop?.addEventListener("change", closeList);
     document.addEventListener("mousedown", handler);
     window.addEventListener("scroll", reposition, true);
     window.addEventListener("resize", reposition);
     return () => {
+      desktop?.removeEventListener("change", closeList);
       document.removeEventListener("mousedown", handler);
       window.removeEventListener("scroll", reposition, true);
       window.removeEventListener("resize", reposition);
@@ -80,7 +85,7 @@ export default function Select({ triggerId, value, onChange, options, placeholde
     if (!open || !listRef.current || highlighted < 0) return;
     const el = listRef.current.children[highlighted] as HTMLElement | undefined;
     el?.scrollIntoView({ block: "nearest" });
-  }, [highlighted, open]);
+  }, [highlighted, open, options.length]);
 
   function select(val: string) {
     btnRef.current?.focus({ preventScroll: true });
@@ -89,10 +94,32 @@ export default function Select({ triggerId, value, onChange, options, placeholde
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
+    if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length === 1 && e.key !== " " && options.length) {
+      e.preventDefault();
+      const key = e.key.toLowerCase();
+      const previous = open && e.timeStamp - search.current.time < 700 ? search.current.prefix : "";
+      const prefix = previous === key ? key : previous + key;
+      search.current = { prefix, time: e.timeStamp };
+      const current = open ? highlighted : options.findIndex(o => o.value === value);
+      const start = Math.max(0, current + (prefix.length === 1 ? 1 : 0));
+      for (let offset = 0; offset < options.length; offset++) {
+        const index = (start + offset) % options.length;
+        if (options[index]?.label.toLowerCase().startsWith(prefix)) {
+          if (open) setHighlighted(index);
+          else openList(index);
+          break;
+        }
+      }
+      return;
+    }
+    search.current.prefix = "";
     if (!open) {
-      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+      if (["Enter", " ", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
         e.preventDefault();
-        setOpen(true);
+        if (e.key === "Home") openList(0);
+        else if (e.key === "End") openList(options.length - 1);
+        else openList();
       }
       return;
     }
@@ -140,7 +167,11 @@ export default function Select({ triggerId, value, onChange, options, placeholde
         aria-label={ariaLabel}
         aria-activedescendant={open && pos && options[highlighted] ? `${id}-opt-${highlighted}` : undefined}
         disabled={disabled}
-        onClick={() => setOpen(p => !p)}
+        onClick={() => {
+          search.current.prefix = "";
+          if (open) setOpen(false);
+          else openList();
+        }}
         style={fitWidest && widest > 0 ? { minWidth: widest } : undefined}
         className={`flex items-center gap-2 w-full rounded-lg border text-sm px-3 py-2 transition-colors
           ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-primary"}
@@ -148,7 +179,7 @@ export default function Select({ triggerId, value, onChange, options, placeholde
           ${!selected && placeholder ? "text-string-muted" : "text-string"}
           bg-panel`}
       >
-        {selected?.icon && <span className="w-4 h-4 shrink-0">{selected.icon}</span>}
+        {selected?.icon && <span aria-hidden="true" className="w-4 h-4 shrink-0">{selected.icon}</span>}
         <span className="min-w-0 flex-1 wrap-anywhere text-left">{display}</span>
         <ChevronIcon aria-hidden="true" className={`w-4 h-4 text-string-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -185,12 +216,12 @@ export default function Select({ triggerId, value, onChange, options, placeholde
               aria-selected={o.value === value}
                className={`flex min-h-11 items-center gap-2 px-3 py-2 text-sm cursor-pointer sm:min-h-0 transition-colors
                 ${o.value === value ? "bg-primary-bg text-primary-text font-medium" : ""}
-                ${highlighted === i ? "bg-nav-hover" : ""}
+                ${highlighted === i ? "bg-nav-hover outline-2 -outline-offset-2 outline-primary" : ""}
                 text-string`}
               onClick={() => select(o.value)}
-              onMouseEnter={() => setHighlighted(i)}
+              onMouseMove={() => setHighlighted(i)}
             >
-              {o.icon && <span className="w-4 h-4 shrink-0">{o.icon}</span>}
+              {o.icon && <span aria-hidden="true" className="w-4 h-4 shrink-0">{o.icon}</span>}
               {o.label}
             </li>
           ))}
