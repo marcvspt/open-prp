@@ -38,6 +38,9 @@ importers:
       astro:
         specifier: 7.5.3
         version: 7.5.3(@netlify/blobs@11.1.15(supports-color@7.2.0))(@types/node@26.1.1)(@typescript-eslint/types@8.64.0)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1)
+      rate-limiter-flexible:
+        specifier: 11.9.0
+        version: 11.9.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -3861,6 +3864,9 @@ packages:
 
   radix3@1.1.2:
     resolution: {integrity: sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==}
+
+  rate-limiter-flexible@11.9.0:
+    resolution: {integrity: sha512-7kxOrFLNGe/swVFTuXin247zvEJiTdod19sgKOYEMeFhuj1/MdCQ1fB+uUWbBnc4PvxxeBpMSqAngmVGq+AV+A==}
 
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
@@ -8668,6 +8674,8 @@ snapshots:
   quote-unquote@1.0.0: {}
 
   radix3@1.1.2: {}
+
+  rate-limiter-flexible@11.9.0: {}
 
   react-dom@19.3.1(react@19.3.1):
     dependencies:
