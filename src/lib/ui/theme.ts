@@ -14,6 +14,10 @@ export function resolveTheme(pref: Theme): ResolvedTheme {
 
 export function applyTheme(resolved: ResolvedTheme): void {
   document.documentElement.classList.toggle("dark", resolved === "dark");
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+    button.setAttribute("aria-checked", String(resolved === "dark"));
+    button.title = (resolved === "dark" ? button.dataset.lightLabel : button.dataset.darkLabel) ?? "";
+  }
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#111827" : "#f9fafb");
 }
 

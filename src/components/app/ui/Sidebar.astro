@@ -1,7 +1,6 @@
 ---
 import { Show, UserButton } from "@clerk/astro/components";
-import ThemeToggle from "@/components/ui/ThemeToggle.tsx";
-import LocaleSwitcher from "@/components/ui/LocaleSwitcher.tsx";
+import Preferences from "@/components/ui/Preferences.astro";
 import CurrencySelect from "@/components/app/ui/CurrencySelect.tsx";
 import MenuHeading from "@/components/ui/MenuHeading.astro";
 import BrandLogo from "@/components/ui/BrandLogo.astro";
@@ -94,12 +93,7 @@ const APP_LINKS = getAppNavigation(locale, t).map((group) => ({
     </nav>
 
     <div class="shrink-0 space-y-2 border-t border-border p-3 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div class="px-3">
-        <LocaleSwitcher client:load locale={locale} />
-      </div>
-      <div class="px-3">
-        <ThemeToggle client:load locale={locale} />
-      </div>
+      <Preferences locale={locale} />
       <div class="px-3">
         <CurrencySelect client:load initialCurrency={preferredCurrency} locale={locale} />
       </div>

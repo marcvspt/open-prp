@@ -4,6 +4,8 @@ import { CLERK_SECRET_KEY } from "astro:env/server";
 import { UserRepository } from "@/lib/modules/users/repository.ts";
 import { currentMonthStr, isAvailableMonth } from "@/lib/date.ts";
 import { errorResponse } from "@/lib/server/api-helpers.ts";
+import { requiresAppSession } from "@/lib/server/app-route.ts";
+import { resolveLocale } from "@/lib/i18n/locale.ts";
 
 const clerkApi = createClerkClient({ secretKey: CLERK_SECRET_KEY });
 
@@ -13,6 +15,7 @@ export const requestMiddleware = clerkMiddleware(async (auth, context, next) => 
     if (clerkId) {
       const repo = new UserRepository();
       const user = await repo.findOrCreate(clerkId, "", undefined);
+      if (!user.id) throw new Error("Missing local user ID");
 
       if (!user.email || !user.display_name) {
         try {
@@ -29,7 +32,7 @@ export const requestMiddleware = clerkMiddleware(async (auth, context, next) => 
       context.locals.createdAt = user.created_at;
       context.locals.user = user;
     } else {
-      const locale = context.currentLocale ?? "es";
+      const locale = resolveLocale(context.params.locale ?? context.currentLocale);
       const appPath = getRelativeLocaleUrl(locale, "/app");
       const loginPath = getRelativeLocaleUrl(locale, "/app/login");
       const path = context.url.pathname;
@@ -38,14 +41,15 @@ export const requestMiddleware = clerkMiddleware(async (auth, context, next) => 
         return context.redirect(`/es${path}`);
       }
 
-      const isAppRoute = path === appPath || path.startsWith(`${appPath}/`);
-      const isLogin = path === loginPath;
-      if (isAppRoute && !isLogin) {
+      if (requiresAppSession(path, appPath, loginPath)) {
         return context.redirect(loginPath);
       }
     }
   } catch {
     console.error("Middleware user resolution failed");
+    if (context.url.pathname.startsWith("/api/")) return errorResponse("internal-error", 500);
+    const locale = resolveLocale(context.params.locale ?? context.currentLocale);
+    return next(getRelativeLocaleUrl(locale, "/unavailable"));
   }
   if (context.locals.userId && context.request.method === "GET") {
     const url = new URL(context.url);

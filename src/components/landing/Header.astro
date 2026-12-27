@@ -1,7 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import ThemeToggle from "@/components/ui/ThemeToggle.tsx";
-import LocaleSwitcher from "@/components/ui/LocaleSwitcher.tsx";
+import Preferences from "@/components/ui/Preferences.astro";
 import SupportPopover from "@/components/landing/SupportPopover.astro";
 import MobileHeader from "@/components/ui/MobileHeader.astro";
 import MenuHeading from "@/components/ui/MenuHeading.astro";
@@ -47,13 +46,8 @@ const LANDING_LINKS = getLandingNavigation(t);
         <a href={loginHref} class="action-primary my-4 flex min-h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 font-semibold lg:my-0 lg:min-h-10 lg:whitespace-nowrap lg:text-sm">
           {t.common.login}
         </a>
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 lg:contents">
-          <span class="text-sm text-string-muted lg:hidden">{t.theme.label}</span>
-          <div class="w-36 lg:w-auto"><ThemeToggle client:load locale={locale} /></div>
-        </div>
-        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 lg:contents">
-          <span class="text-sm text-string-muted lg:hidden">{t.language.label}</span>
-          <LocaleSwitcher client:load locale={locale} className="w-36 shrink-0 lg:w-32" />
+        <div class="max-lg:border-t max-lg:border-border max-lg:pt-5">
+          <Preferences locale={locale} />
         </div>
       </nav>
     </div>

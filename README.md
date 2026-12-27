@@ -151,7 +151,7 @@ src/
       filter-fields.ts    → Constantes de filtros (textos parametrizados con `t`)
       general-fields.ts   → Constantes de botones/CTAs (textos parametrizados con `t`)
     dashboard/            → load.ts (SSR) + api.ts (cliente)
-    ui/                   → Cliente HTTP, theme, currency, sidebar y hooks
+    ui/                   → Cliente HTTP, theme, sidebar y hooks
   middleware.ts           → Clerk + locale por ruta
 ```
 
@@ -194,7 +194,7 @@ const t = getLocaleDict(locale);
 
 - Los enlaces internos se generan con `getRelativeLocaleUrl(locale, "/app/...")` (import de `astro:i18n`) para conservar el prefijo de idioma.
 - Las rutas `/api/*` no llevan prefijo de locale.
-- **Redirecciones entre idiomas**: `LocaleSwitcher` (`src/components/ui/LocaleSwitcher.tsx`, isla `client:load`) usa el `Select` custom y navega a `/{locale}{basePath}` conservando el query string.
+- **Cambio de idioma**. El enlace de globo muestra el idioma de destino (ES o EN) y conserva la ruta, los parámetros y el fragmento. En la portada usa `/es/` y `/en/`.
 
 El build prerenderiza la landing `[locale]/index.astro` en ambos idiomas y el archivo público `/robots.txt`. Todo `/app/*` usa SSR porque depende de la autenticación y la base de datos.
 
@@ -206,7 +206,8 @@ El build prerenderiza la landing `[locale]/index.astro` en ambos idiomas y el ar
 2. `findOrCreate(clerkId)` crea el usuario local si no existe.
 3. `needsSync` — si falta email o display_name, sincroniza desde la API de Clerk (evita la llamada HTTP en cada request).
 4. Inyecta `context.locals.userId`, `context.locals.createdAt` y `context.locals.user`.
-5. Sin sesión en rutas `/es/app/*` o `/en/app/*` (excepto login) → redirige al login localizado vía `context.currentLocale` + `getRelativeLocaleUrl`. Las rutas antiguas `/app/*` redirigen a `/es/app/*`.
+5. Sin sesión, las rutas de la app redirigen al login del idioma solicitado, con o sin barra final. El propio login permanece público. Las rutas antiguas `/app/*` redirigen a `/es/app/*`.
+6. Si falla la resolución del usuario, el middleware detiene la solicitud antes de consultar datos privados. Devuelve HTTP 503 para páginas y JSON con HTTP 500 para la API.
 
 Páginas públicas: `/es`, `/en`, `/es/app/login` y `/en/app/login`; `/` redirige a `/es`. Hooks de React desde `@clerk/astro/react` (no `@clerk/clerk-react`).
 
@@ -365,7 +366,7 @@ Por ejemplo, una compra del **13/12/2025 a 9 meses**, con corte y pago el día *
 - **Nunca hardcodear textos UI**: importar el helper parametrizado con `t` (`general-fields.ts`, `filter-fields.ts`, `form-fields.ts`) o acceder a `t.*`. Los datos del usuario (nombres, descripciones) nunca van al diccionario.
 - Strings dinámicos como funciones: `t.common.deleteConfirm(label)`, `t.shopping.toBuy(n)`, `t.error.message(msg)`.
 - **Homologación de nombres de sistema**: `displayCategoryName(cat, t)` (`category-labels.ts`) y `displayPaymentMethodName(pm, t)` (`payment-method-labels.ts`) leen de `t.categoryLabels.*` / `t.paymentMethodLabels.*`.
-- **Cambio de idioma**: `LocaleSwitcher.tsx` (en `Sidebar` y `Header`) navega entre locales conservando la URL y query params.
+- **Moneda global**. El servidor usa la preferencia de la cuenta al crear transacciones, plazos, cashback y pagos recurrentes. Los formularios no incluyen un selector de moneda. Al editar se conserva la moneda original, sin conversiones.
 
 ## Formularios
 
@@ -373,7 +374,6 @@ Helpers en `src/lib/i18n/form-fields.ts` (todos parametrizados con `t`):
 
 ```ts
 fieldType(t)              → select tipo (expense/income)
-fieldTypeCurrency(t)      → select de moneda
 paymentMethodField(t, pms) → select métodos de pago
 categoryField(t, cats)     → select categorías
 cardField(t, cards)        → select tarjetas
@@ -415,11 +415,10 @@ INPUT_CLASS / COLOR_CLASS → clases
 
 | Componente | Descripción |
 |---|---|
-| `ThemeToggle.tsx` | Toggle claro/oscuro/sistema con persistencia localStorage (acepta `locale`) |
-| `Select.tsx` | Combobox accesible, dropdown portaleado `position: fixed`, viewport-aware. Prop `fitWidest`. Textos por contexto `useLocaleDict()` |
+| `Preferences.astro` | Enlace de idioma e interruptor de tema claro u oscuro. Sigue al sistema hasta guardar una elección en `localStorage`. |
+| `Select.tsx` | Selector con búsqueda por prefijo al escribir. Las flechas, Inicio y Fin mueven el resaltado. Enter o Espacio confirma y Escape cancela. El desplegable usa un portal ajustado a la pantalla y admite `fitWidest`. |
 | `MultiSelect.tsx` | Selección múltiple con checkboxes |
 | `ErrorBoundary.tsx` | Error boundary React (`role="alert"` con `t.error.message`) |
-| `LocaleSwitcher.tsx` | Selector de idioma con el `Select` custom (navega entre locales conservando URL/query) |
 
 ### UI de App (`src/components/app/ui/`)
 
@@ -435,9 +434,9 @@ INPUT_CLASS / COLOR_CLASS → clases
 | `MonthSelector.tsx` | Navegación mensual |
 | `FilterSelect.tsx` | Select que navega a un href con el filtro |
 | `FilterLinks.astro` | Pills de filtro con estado activo |
-| `CurrencySelect.tsx` | Selector de moneda, sincroniza API + localStorage |
+| `CurrencySelect.tsx` | Guarda la moneda de la cuenta mediante la API |
 | `PageHeader.astro` | Título + botón CTA (`createLabel`/`createModule`) |
-| `Sidebar.astro` | Navegación desde `getAppNavigation` + ThemeToggle + CurrencySelect + UserButton |
+| `Sidebar.astro` | Navegación desde `getAppNavigation` + Preferences + CurrencySelect + UserButton |
 
 ### Implementación del modal CRUD
 
@@ -555,7 +554,9 @@ Declaradas con el schema `envField` de Astro en `astro.config.mjs` (`env.schema`
 
 Ejecuta `pnpm test` desde la raíz del proyecto con Node.js 24 o superior. Las pruebas de `tests/` cubren calendarios, balances por moneda y persistencia de pagos en una base libSQL en memoria. Se ejecutan sin levantar Astro ni configurar Clerk o Turso.
 
-Para usar `pnpm check`, agrega las dependencias de desarrollo con `pnpm add -D --save-exact @astrojs/check typescript@5.9.3` si todavía faltan. El comando revisa los tipos de los archivos TypeScript y Astro.
+Después de `pnpm build`, ejecuta `pnpm run test:site` para revisar en `dist/` el idioma, el encabezado principal, el enlace de salto, las URL canónicas y alternativas y las imágenes sociales de ambas portadas. También comprueba que `robots.txt` anuncie el sitemap y que este solo incluya las dos portadas.
+
+En cada push y pull request, [Integridad del sitio](.github/workflows/ci.yml) instala con el lockfile congelado, ejecuta las pruebas, compila con una clave pública ficticia de Clerk y revisa el sitio generado. `pnpm check` queda fuera de CI hasta validar `astro check` con TypeScript 7. [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, Bearer y TruffleHog. La búsqueda de secretos omite la verificación en línea.
 
 ## Despliegue
 

@@ -270,7 +270,7 @@ export const en: Locale = {
     label: "Theme",
     light: "Light",
     dark: "Dark",
-    system: "System",
+    darkMode: "Dark mode",
   },
 
   page: {
@@ -554,6 +554,8 @@ export const en: Locale = {
   },
 
   error: {
+    unavailable: "We couldn’t load your account",
+    unavailableDetail: "The service is currently unavailable. Please try again in a few minutes.",
     categoryExists: (name: string) => `A category named "${name}" already exists. Edit it to add more sections.`,
     api: {
       "internal-error": "Internal server error.",

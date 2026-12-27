@@ -5,7 +5,7 @@ import DeleteHandler from "@/components/app/ui/DeleteHandler.astro";
 import CrudModal from "@/components/app/ui/CrudModal.tsx";
 import CashbackFilterable from "@/components/app/cashback/CashbackFilterable.tsx";
 import { CardRepository } from "@/lib/modules/cards/repository.ts";
-import { fieldTypeCurrency, cardField, dateField } from "@/lib/i18n/form-fields.ts";
+import { cardField, dateField } from "@/lib/i18n/form-fields.ts";
 import { CashbackRepository } from "@/lib/modules/cashback/repository.ts";
 import { lastYearWindow, lastDayOfMonth } from "@/lib/date.ts";
 import { getLocaleDict, type LocaleCode } from "@/lib/i18n/locale.ts";
@@ -39,10 +39,9 @@ const fields: Field[] = [
   dateField(t),
   { name: "description", label: t.field.description, type: "text" as const },
   { name: "amount", label: t.field.amount, type: "number" as const, required: true, step: "0.01" },
-  fieldTypeCurrency(t),
   cardField(t, creditCards),
 ];
-const defaultForm = { date: "", description: "", amount: 0, currency: "MXN", card_id: creditCards[0]?.id ?? "" };
+const defaultForm = { date: "", description: "", amount: 0, card_id: creditCards[0]?.id ?? "" };
 ---
 
 <div data-module="cashback" data-refresh-mode="api" class="space-y-4">

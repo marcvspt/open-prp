@@ -76,6 +76,7 @@ interface IndexCrudRepo<F, C> {
 }
 
 interface IndexRouteOptions<F> {
+  usePreferredCurrency?: boolean;
   buildFilter?: (params: Record<string, string | undefined>, context: APIContext) => F;
   validateCreate?: (body: Record<string, unknown>, userId: string) => ApiErrorCode | null | Promise<ApiErrorCode | null>;
 }
@@ -99,6 +100,8 @@ export function createIndexRoutes<F, C>(repo: IndexCrudRepo<F, C>, options: Inde
 
     const body = await readJsonBody(context);
     if (!body) return errorResponse("invalid-body", 400);
+
+    if (options.usePreferredCurrency) body.currency = context.locals.user?.preferred_currency ?? "MXN";
 
     const error = await options.validateCreate?.(body, uid);
     if (error) return errorResponse(error);

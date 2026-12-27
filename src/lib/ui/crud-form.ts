@@ -17,6 +17,8 @@ export function createDefaultForm(fields: readonly Field[], defaults: CrudForm):
 
 export function createCrudPayload(fields: readonly Field[], form: CrudForm, t: Locale): CrudForm {
   const payload = { ...form };
+  // Edit responses include the original currency, which is not editable.
+  delete payload.currency;
   for (const field of fields) {
     if (!isFieldVisible(field, form)) {
       payload[field.name] = null;

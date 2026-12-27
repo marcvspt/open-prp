@@ -34,12 +34,7 @@ export function useCrudModal(module: string, fields: readonly Field[], defaults:
       loadController.current?.abort();
       setError("");
       if (createBtn) {
-        const base = createDefaultForm(fields, defaults);
-        try {
-          const currency = localStorage.getItem("currency");
-          if ("currency" in base && currency && ["EUR", "MXN", "USD"].includes(currency)) base.currency = currency;
-        } catch {}
-        setForm(base);
+        setForm(createDefaultForm(fields, defaults));
         setEditingId(null);
         setLoading(false);
         setLoaded(true);

@@ -271,7 +271,7 @@ export const es = {
     label: "Tema",
     light: "Claro",
     dark: "Oscuro",
-    system: "Sistema",
+    darkMode: "Modo oscuro",
   },
 
   page: {
@@ -555,6 +555,8 @@ export const es = {
   },
 
   error: {
+    unavailable: "No pudimos cargar tu cuenta",
+    unavailableDetail: "El servicio no está disponible en este momento. Vuelve a intentarlo en unos minutos.",
     categoryExists: (name: string) => `Ya existe una categoría "${name}". Edítala para agregar más secciones.`,
     api: {
       "internal-error": "Error interno del servidor.",

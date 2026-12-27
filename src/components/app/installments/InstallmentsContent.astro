@@ -11,7 +11,6 @@ import { CardRepository } from "@/lib/modules/cards/repository.ts";
 import { CategoryRepository } from "@/lib/modules/transactions/categories.ts";
 import { PaymentMethodRepository } from "@/lib/modules/payment-methods/repository.ts";
 import {
-  fieldTypeCurrency,
   paymentMethodField,
   categoryField,
   dateField,
@@ -83,7 +82,6 @@ const fields: Field[] = [
     required: true,
     min: 1,
   },
-  fieldTypeCurrency(t),
   paymentMethodField(t, paymentMethods),
   categoryField(t, instCategories),
 ];
@@ -92,7 +90,6 @@ const defaultForm = {
   description: "",
   total_amount: 0,
   monthly_amount: 0,
-  currency: "MXN",
   total_months: 1,
   payment_method_id: paymentMethods[0]?.id ?? "",
   category_id: "",
