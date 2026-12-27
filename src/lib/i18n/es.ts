@@ -217,6 +217,7 @@ export const es = {
     installmentsThisMonth: "Plazos (este mes)",
     recurringPayments: shared.recurringPayments,
     cashback: shared.cashback,
+    debtBreakdown: "Desglose del adeudo",
     monthDebt: "Adeudo del mes",
     paidAmount: "Pagado",
     unpaidBalance: "Saldo no pagado",

@@ -216,6 +216,7 @@ export const en: Locale = {
     installmentsThisMonth: "Installments (this month)",
     recurringPayments: shared.recurringPayments,
     cashback: shared.cashback,
+    debtBreakdown: "Debt breakdown",
     monthDebt: "Month debt",
     paidAmount: "Paid",
     unpaidBalance: "Unpaid balance",
