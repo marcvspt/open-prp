@@ -19,10 +19,11 @@ interface MultiSelectProps {
   required?: boolean;
   disabled?: boolean;
   class?: string;
+  triggerId?: string;
   ariaLabel?: string;
 }
 
-export default function MultiSelect({ value, onChange, options, placeholder, required, disabled, class: className, ariaLabel }: MultiSelectProps) {
+export default function MultiSelect({ triggerId, value, onChange, options, placeholder, required, disabled, class: className, ariaLabel }: MultiSelectProps) {
   const t = useLocaleDict();
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
@@ -145,6 +146,7 @@ export default function MultiSelect({ value, onChange, options, placeholder, req
       if (!ref.current?.contains(event.relatedTarget) && !popupRef.current?.contains(event.relatedTarget)) setOpen(false);
     }}>
       <button
+        id={triggerId}
         ref={btnRef}
         type="button"
         aria-expanded={open}

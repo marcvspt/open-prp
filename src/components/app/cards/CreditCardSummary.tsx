@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import type { Card } from "@/lib/types/card.ts";
 import type { CardMonthly, CalculatedDebt } from "@/lib/types/card-monthly.ts";
 import { daysUntilPaymentDue, isPaymentLate } from "@/lib/date.ts";
-import { formatAmount, formatCurrency } from "@/lib/format.ts";
+import { formatAmount } from "@/lib/format.ts";
 import { apiData, fetchList, apiErrorMessage, isAbortError } from "@/lib/ui/api-client.ts";
 import { notifyDataChange } from "@/lib/ui/data-refresh.ts";
 import { FormModal } from "@/components/app/ui/FormModal.tsx";
@@ -142,8 +142,8 @@ export default function CreditCardSummary({
               ? paidLate ? "border-danger" : "border-info"
               : debt ? dueDaysBorder(dueIn) : "border-border";
             return (
-              <div key={card.id} className={`bg-panel rounded-xl border-2 p-4 shadow-sm ${borderClass}`}>
-                <div className="flex items-start justify-between mb-3">
+              <div key={card.id} className={`min-w-0 wrap-anywhere bg-panel rounded-xl border-2 p-3 sm:p-4 shadow-sm ${borderClass}`}>
+                <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
                   <div>
                     <h3 className="font-semibold text-string">{card.name}</h3>
                     <span className="text-xs text-string-muted uppercase">{t.badge.credit}</span>
@@ -151,7 +151,7 @@ export default function CreditCardSummary({
                   {debt?.currency && calc && !paid && !loading && debt.statement_balance > 0 && !mixedCurrency && (
                     <button
                       onClick={() => { setError(""); setPayDialog({ debt, card }); setPayAmount(""); setPayDate(new Date().toLocaleDateString("sv")); }}
-                      className="px-3 py-1 text-xs font-medium rounded-lg action-success transition-colors"
+                      className="min-h-11 px-3 py-1 text-sm font-medium rounded-lg action-success transition-colors"
                     >
                       {t.cta.payCard}
                     </button>
@@ -165,58 +165,59 @@ export default function CreditCardSummary({
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                   <div>
                     <p className="text-xs text-string-muted">{t.stat.limit}</p>
-                    <p className="font-mono font-medium text-success">{card.max_limit != null ? formatCurrency(card.max_limit) : "—"}</p>
+                    <p className="tabular-nums font-medium text-success">{card.max_limit != null ? formatAmount(card.max_limit, locale, null) : "—"}</p>
                   </div>
                   <div>
                     <p className="text-xs text-string-muted">{t.stat.monthDebt}</p>
                     {mixedCurrency ? (
                       <p className="text-sm text-warning-text">{t.cards.mixedCurrency}</p>
-                    ) : calc && !paid ? (
-                      <div className="group relative">
-                        <p className="font-mono font-medium text-danger cursor-help">{format(gross, true)}</p>
-                        <div className="absolute left-0 right-0 top-full mt-1 max-w-xs bg-panel border border-border rounded-lg shadow-lg p-3 text-xs z-10 hidden group-hover:block">
-                          <div className="space-y-1">
-                            <div className="flex justify-between"><span>{t.stat.purchases}</span><span className="font-mono text-danger">{format(-calc.total_purchases, true)}</span></div>
-                            <div className="flex justify-between"><span>{t.stat.installmentsThisMonth}</span><span className="font-mono text-danger">{format(-calc.total_installments, true)}</span></div>
-                            <div className="flex justify-between"><span>{t.stat.recurringPayments}</span><span className="font-mono text-danger">{format(-calc.total_recurring, true)}</span></div>
-                            <div className="flex justify-between"><span>{t.stat.cashback}</span><span className="font-mono text-success">{format(calc.total_cashback, true)}</span></div>
-                            <div className="border-t border-border pt-1 flex justify-between font-semibold"><span>{t.stat.monthDebt}</span><span className="font-mono">{format(gross, true)}</span></div>
-                            {paidAmount > 0 && (
-                              <div className="flex justify-between"><span>{t.stat.paidAmount}</span><span className="font-mono text-success">{format(-paidAmount, true)}</span></div>
-                            )}
-                            <div className="flex justify-between"><span>{t.stat.pending}</span><span className="font-mono">{format(outstanding, true)}</span></div>
-                            <div className="flex justify-between text-string-muted"><span>{t.stat.futureInstallments}</span><span className="font-mono">{calc.committed_installments === null ? "—" : format(-calc.committed_installments, true)}</span></div>
-                            <div className="border-t border-border pt-1 flex justify-between font-semibold"><span>{t.stat.totalCommitted}</span><span className="font-mono">{committed === null ? "—" : format(committed, true)}</span></div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : debt ? (
-                      <p className="font-mono font-medium text-danger">{format(gross, true)}</p>
+                    ) : calc || debt ? (
+                      <p className="tabular-nums font-medium text-danger">{format(gross, true)}</p>
                     ) : (
                       <p className="text-xs text-string-muted">-</p>
                     )}
                   </div>
                   <div>
                     <p className="text-xs text-string-muted">{t.stat.available}</p>
-                    <p className={`font-mono font-medium ${available != null && available < 0 ? "text-danger" : "text-success"}`}>{available === null ? "—" : format(Math.max(0, available), true)}</p>
+                    <p className={`tabular-nums font-medium ${available != null && available < 0 ? "text-danger" : "text-success"}`}>{available === null ? "—" : format(Math.max(0, available), true)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-string-muted">{t.stat.cutoffPayment}</p>
-                    <p className="font-mono font-medium">{card.cutoff_day != null && card.payment_due_day != null ? `${card.cutoff_day} / ${card.payment_due_day}` : "—"}</p>
+                    <p className="tabular-nums font-medium">{card.cutoff_day != null && card.payment_due_day != null ? `${card.cutoff_day} / ${card.payment_due_day}` : "—"}</p>
                   </div>
                 </div>
                 <div className="mt-3 border-t border-border pt-3 grid grid-cols-2 gap-3 text-sm">
                   <div>
                     <p className="text-xs text-string-muted">{t.stat.paidAmount}</p>
-                    <p className="font-mono font-medium text-success">{format(paidAmount)}</p>
+                    <p className="tabular-nums font-medium text-success">{format(paidAmount)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-string-muted">{t.stat.unpaidBalance}</p>
-                    <p className="font-mono font-medium text-string">{mixedCurrency ? "—" : format(Math.max(0, gross - paidAmount))}</p>
+                    <p className="tabular-nums font-medium text-string">{mixedCurrency ? "—" : format(Math.max(0, gross - paidAmount))}</p>
                   </div>
                 </div>
+                {calc && !paid && !mixedCurrency && (
+                  <details className="mt-3 border-t border-border">
+                    <summary className="cursor-pointer py-3 text-sm font-semibold text-primary-text">
+                      {t.stat.debtBreakdown}
+                    </summary>
+                    <div className="space-y-2 rounded-lg bg-surface p-3 text-sm">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span>{t.stat.purchases}</span><span className="tabular-nums text-danger">{format(-calc.total_purchases, true)}</span></div>
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span>{t.stat.installmentsThisMonth}</span><span className="tabular-nums text-danger">{format(-calc.total_installments, true)}</span></div>
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span>{t.stat.recurringPayments}</span><span className="tabular-nums text-danger">{format(-calc.total_recurring, true)}</span></div>
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span>{t.stat.cashback}</span><span className="tabular-nums text-success">{format(calc.total_cashback, true)}</span></div>
+                      <div className="border-t border-border pt-1 flex flex-wrap justify-between gap-x-3 gap-y-1 font-semibold"><span>{t.stat.monthDebt}</span><span className="tabular-nums">{format(gross, true)}</span></div>
+                      {paidAmount > 0 && (
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span>{t.stat.paidAmount}</span><span className="tabular-nums text-success">{format(-paidAmount, true)}</span></div>
+                      )}
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span>{t.stat.pending}</span><span className="tabular-nums">{format(outstanding, true)}</span></div>
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-string-muted"><span>{t.stat.futureInstallments}</span><span className="tabular-nums">{calc.committed_installments === null ? "—" : format(-calc.committed_installments, true)}</span></div>
+                      <div className="border-t border-border pt-1 flex flex-wrap justify-between gap-x-3 gap-y-1 font-semibold"><span>{t.stat.totalCommitted}</span><span className="tabular-nums">{committed === null ? "—" : format(committed, true)}</span></div>
+                    </div>
+                  </details>
+                )}
                 {debt && !debt.is_paid && (
-                  <div className="mt-3 flex items-center gap-2 text-xs">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-string-muted">{t.stat.paymentDue}</span>
                     <span className={`font-medium ${dueDaysBadge(dueIn)} px-2 py-0.5 rounded`}>
                       {dueIn <= 0 ? t.badge.overdue : t.cards.dueIn(dueIn, card.payment_due_day!)}
@@ -229,7 +230,7 @@ export default function CreditCardSummary({
         )}
 
         {payDialog && (
-          <FormModal open onClose={() => { if (!paying.current) setPayDialog(null); }} title={t.cards.payCardTitle}>
+          <FormModal open busy={isPaying} onClose={() => { if (!paying.current) setPayDialog(null); }} title={t.cards.payCardTitle}>
               <p className="text-sm text-string-muted mb-4">{payDialog.card.name} · {formatAmount(payDialog.debt.statement_balance, locale, payDialog.debt.currency, true)}</p>
               {error && <p role="alert" className="text-sm text-danger-text mb-3">{error}</p>}
               <div className="space-y-3">
@@ -263,7 +264,7 @@ export default function CreditCardSummary({
                       value={payAmount}
                       onChange={e => setPayAmount(e.target.value)}
                       placeholder={t.cards.zeroPlaceholder}
-                      className="flex-1 block rounded-lg border border-border px-3 py-2 text-sm"
+                      className="min-w-0 flex-1 block rounded-lg border border-border px-3 py-2 text-sm"
                     />
                     <button
                       onClick={() => void handlePayment(Number(payAmount))}

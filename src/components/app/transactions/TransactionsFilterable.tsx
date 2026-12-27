@@ -11,7 +11,7 @@ import { BTN_EDIT, BTN_DELETE } from "@/lib/i18n/general-fields.ts";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider.tsx";
 import { getLocaleDict } from "@/lib/i18n/locale.ts";
 import type { LocaleCode } from "@/lib/i18n/locale.ts";
-import { formatCurrency } from "@/lib/format.ts";
+import { formatAmount } from "@/lib/format.ts";
 
 interface Props {
   initialMonth: string;
@@ -83,6 +83,7 @@ export default function TransactionsFilterable({ initialMonth, filterType: initi
               data-search-input
               value={searchValue}
               onChange={(e) => setFilter("q", e.target.value)}
+              aria-label={FILTER_SEARCH_DESC(t)}
               placeholder={FILTER_SEARCH_DESC(t)}
               className={FILTER_INPUT_CLASS}
             />
@@ -91,47 +92,45 @@ export default function TransactionsFilterable({ initialMonth, filterType: initi
           <button data-create="transactions" className={FILTER_CTA_CLASS}>{t.cta.newTransaction}</button>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border">
+        <div className="overflow-x-auto rounded-xl border border-border bg-panel">
           {loading ? (
             <LoadingSpinner label={t.common.loading} className="p-4 text-center" />
           ) : items.length === 0 ? (
             <div className="p-4 text-center text-string-muted text-sm">{t.empty.transactions}</div>
           ) : (
-            <table className="w-full text-sm" aria-label={t.page.transactions}>
-              <thead>
-                <tr className="text-xs uppercase text-string-muted border-b border-border">
-                  <th className="text-left px-4 py-3 font-medium">{t.table.date}</th>
-                  <th className="text-left px-4 py-3 font-medium">{t.table.description}</th>
-                  <th className="text-right px-4 py-3 font-medium">{t.table.amount}</th>
-                  <th className="text-left px-4 py-3 font-medium">{t.table.currency}</th>
-                  <th className="text-left px-4 py-3 font-medium">{t.table.method}</th>
-                  <th className="text-left px-4 py-3 font-medium">{t.table.type}</th>
-                  <th className="text-left px-4 py-3 font-medium">{t.table.category}</th>
-                  <th className="text-right px-4 py-3 font-medium">{t.table.actions}</th>
+            <table role="table" className="record-table w-full text-sm" aria-label={t.page.transactions}>
+              <thead role="rowgroup">
+                <tr role="row" className="text-xs uppercase text-string-muted border-b border-border">
+                  <th role="columnheader" scope="col" className="text-left px-4 py-3 font-medium">{t.table.date}</th>
+                  <th role="columnheader" scope="col" className="text-left px-4 py-3 font-medium">{t.table.description}</th>
+                  <th role="columnheader" scope="col" className="text-right px-4 py-3 font-medium">{t.table.amount}</th>
+                  <th role="columnheader" scope="col" className="text-left px-4 py-3 font-medium">{t.table.method}</th>
+                  <th role="columnheader" scope="col" className="text-left px-4 py-3 font-medium">{t.table.type}</th>
+                  <th role="columnheader" scope="col" className="text-left px-4 py-3 font-medium">{t.table.category}</th>
+                  <th role="columnheader" scope="col" className="text-right px-4 py-3 font-medium">{t.table.actions}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {items.map(tx => {
                   const pm = paymentMethods.find(p => p.id === tx.payment_method_id);
                   const cat = categories.find(c => c.id === tx.category_id);
                   return (
-                    <tr key={tx.id} className="hover:bg-nav-hover border-b border-border/50">
-                      <td className="px-4 py-3 font-semibold whitespace-nowrap">{formatDate(tx.date, locale)}</td>
-                      <td className="px-4 py-3">{tx.description || "-"}</td>
-                      <td className={`px-4 py-3 text-right font-mono whitespace-nowrap ${tx.type === "income" ? "text-success" : "text-danger"}`}>
-                        {formatCurrency(tx.type === "income" ? Number(tx.amount) : -Number(tx.amount), { showPlus: true })}
+                    <tr role="row" key={tx.id} className="hover:bg-nav-hover border-b border-border/50">
+                      <td role="cell" data-column="date" className="px-4 py-3 font-semibold whitespace-nowrap">{formatDate(tx.date, locale)}</td>
+                      <td role="cell" data-column="description" className="px-4 py-3">{tx.description || "-"}</td>
+                      <td role="cell" data-column="amount" className={`px-4 py-3 text-right font-mono whitespace-nowrap ${tx.type === "income" ? "text-success" : "text-danger"}`}><span aria-hidden="true" className="record-label">{t.table.amount}</span>
+                        {formatAmount(tx.type === "income" ? Number(tx.amount) : -Number(tx.amount), locale, tx.currency, true)}
                       </td>
-                      <td className="px-4 py-3 text-xs text-string-muted">{tx.currency || "MXN"}</td>
-                      <td className="px-4 py-3">{pm ? <span className="text-xs bg-surface-alt px-2 py-0.5 rounded">{pm.icon || "💳"} {pm.name}</span> : "-"}</td>
-                      <td className="px-4 py-3">
+                      <td role="cell" data-column="method" className="px-4 py-3"><span aria-hidden="true" className="record-label">{t.table.method}</span>{pm ? <span className="text-xs bg-surface-alt px-2 py-0.5 rounded">{pm.icon || "💳"} {pm.name}</span> : "-"}</td>
+                      <td role="cell" data-column="type" className="px-4 py-3"><span aria-hidden="true" className="record-label">{t.table.type}</span>
                         <span className={`text-xs font-medium px-2 py-0.5 rounded ${tx.type === "income" ? "bg-success-bg text-success-text" : "bg-danger-bg text-danger-text"}`}>
                           {tx.type === "income" ? t.badge.income : t.badge.expense}
                         </span>
                       </td>
-                      <td className="px-4 py-3">{cat ? <span className="text-xs bg-surface-alt px-2 py-0.5 rounded">{cat.icon || "📂"} {cat.name}</span> : "-"}</td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
-                        <button data-edit-transactions={tx.id} className="text-primary hover:text-primary-hover text-xs font-medium cursor-pointer">{BTN_EDIT(t)}</button>
-                        <button data-delete-transactions={tx.id} className="text-danger hover:text-danger-hover text-xs font-medium cursor-pointer">{BTN_DELETE(t)}</button>
+                      <td role="cell" data-column="category" className="px-4 py-3"><span aria-hidden="true" className="record-label">{t.table.category}</span>{cat ? <span className="text-xs bg-surface-alt px-2 py-0.5 rounded">{cat.icon || "📂"} {cat.name}</span> : "-"}</td>
+                      <td role="cell" data-column="actions" className="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                        <button data-edit-transactions={tx.id} className="text-primary hover:text-primary-hover text-xs font-medium cursor-pointer">{BTN_EDIT(t)}<span className="sr-only"> {tx.description || formatDate(tx.date, locale)}</span></button>
+                        <button data-delete-transactions={tx.id} className="text-danger hover:text-danger-hover text-xs font-medium cursor-pointer">{BTN_DELETE(t)}<span className="sr-only"> {tx.description || formatDate(tx.date, locale)}</span></button>
                       </td>
                     </tr>
                   );

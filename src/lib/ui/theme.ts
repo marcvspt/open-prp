@@ -14,6 +14,7 @@ export function resolveTheme(pref: Theme): ResolvedTheme {
 
 export function applyTheme(resolved: ResolvedTheme): void {
   document.documentElement.classList.toggle("dark", resolved === "dark");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#111827" : "#f9fafb");
 }
 
 export function getSavedTheme(): Theme {

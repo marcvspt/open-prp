@@ -52,6 +52,7 @@ export const en: Locale = {
     retry: "Retry",
     edit: "Edit",
     delete: "Delete",
+    close: "Close",
     cancel: "Cancel",
     save: "Save",
     saveBtn: "Create",
@@ -519,7 +520,7 @@ export const en: Locale = {
     qSource: "Where can I review the code?",
     aSource: "Open PRP is available on GitHub under the GPL-3.0 license.",
     source: "View repository",
-    socialAlt: "Open PRP with a sample monthly balance.",
+    socialAlt: "Open PRP in March. Income of 25,000 MXN and expenses of 12,600 MXN leave a balance of 12,400 MXN.",
     features: {
       transactions: { title: shared.transactions, description: "Track income and expenses with custom categories." },
       cards: { title: shared.cards, description: "Manage your cards, cutoff dates and monthly payments." },
@@ -535,7 +536,12 @@ export const en: Locale = {
     buyMeACoffee: "Buy Me a Coffee",
     githubSponsors: "GitHub Sponsors",
     opensNewTab: "Opens in a new tab",
-    developedWith: "Built with",
+    quickLinks: "Quick links",
+    resources: "Resources",
+    licenseIntro: "Code licensed under",
+    footerDescription: "An open-source app to organize everyday expenses, cards, payments and shopping lists.",
+    qData: "Where is my data stored?",
+    aData: "Clerk handles sign-in. Open PRP stores your profile and the records you create in Turso. Netlify hosts the site. Your browser remembers your theme and currency preferences.",
   },
 
   select: {

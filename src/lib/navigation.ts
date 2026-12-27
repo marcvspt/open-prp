@@ -11,6 +11,27 @@ export function getLandingNavigation(t: Locale): LandingNavigationLink[] {
   ];
 }
 
+export function getFooterNavigation(locale: LocaleCode, t: Locale) {
+  return [
+    {
+      title: t.landing.quickLinks,
+      links: [
+        { href: "#features", label: t.landing.navFeatures },
+        { href: "#faq", label: t.landing.faq },
+        { href: getRelativeLocaleUrl(locale, "/app/login"), label: t.common.login },
+      ],
+    },
+    {
+      title: t.landing.resources,
+      links: [
+        { href: SITE_LINKS.repository, label: t.landing.source },
+        { href: SITE_LINKS.developer, label: t.landing.navAbout },
+        { href: SITE_LINKS.githubSponsors, label: t.landing.githubSponsors },
+      ],
+    },
+  ];
+}
+
 export function getAppNavigation(locale: LocaleCode, t: Locale): AppNavigationGroup[] {
   const appUrl = (path: string) => getRelativeLocaleUrl(locale, path);
   return [

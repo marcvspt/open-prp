@@ -6,7 +6,7 @@ type Column = string | { label: string; align?: "left" | "right" | "center" };
 export interface Props {
   columns: Column[];
   emptyMessage?: string;
-  ariaLabel?: string;
+  ariaLabel: string;
 }
 
 const locale = resolveLocale(Astro.currentLocale);
@@ -17,22 +17,22 @@ const colCount = columns.length;
 const alignMap: Record<string, string> = { left: "text-left", right: "text-right", center: "text-center" };
 ---
 
-<div class="overflow-x-auto rounded-lg border border-border">
-  <table aria-label={ariaLabel} class="min-w-full divide-y divide-border text-sm">
-    <thead class="bg-surface-alt">
-      <tr>
+<div class="overflow-x-auto rounded-xl border border-border bg-panel">
+  <table role="table" aria-label={ariaLabel} class="record-table w-full divide-y divide-border text-sm">
+    <thead role="rowgroup" class="bg-surface-alt">
+      <tr role="row">
         {columns.map(col => {
           const label = typeof col === "string" ? col : col.label;
           const align = alignMap[typeof col === "string" ? "left" : col.align ?? "left"];
-          return <th class={`px-4 py-3 ${align} font-medium text-string-muted uppercase tracking-wider`}>{label}</th>;
+          return <th scope="col" role="columnheader" class={`px-4 py-3 ${align} font-medium text-string-muted uppercase tracking-wider`}>{label}</th>;
         })}
       </tr>
     </thead>
-    <tbody class="divide-y divide-border-light">
+    <tbody role="rowgroup" class="divide-y divide-border-light">
       {Astro.slots.has("default") ? (
         <slot />
       ) : (
-        <tr><td colspan={colCount} class="px-4 py-8 text-center text-string-muted">{emptyMessage}</td></tr>
+        <tr role="row"><td role="cell" colspan={colCount} class="px-4 py-8 text-center text-string-muted">{emptyMessage}</td></tr>
       )}
     </tbody>
   </table>

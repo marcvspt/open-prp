@@ -2,5 +2,5 @@
 export const SITE_DATA = {
   name: "Open PRP",
   fullName: "Open Personal Resource Planning",
-  developmentTool: "OpenCode",
+  license: "GPL-3.0",
 } as const;

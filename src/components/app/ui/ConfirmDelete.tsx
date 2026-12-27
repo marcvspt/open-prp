@@ -57,7 +57,7 @@ export default function ConfirmDelete({ module, label, description, locale = "es
 
   return (
     <LocaleProvider locale={locale}>
-      <FormModal open={deleteId !== null} onClose={() => { if (!deletingRef.current) setDeleteId(null); }} title={t.common.deleteTitle(deleteLabel)}>
+      <FormModal busy={deleting} open={deleteId !== null} onClose={() => { if (!deletingRef.current) setDeleteId(null); }} title={t.common.deleteTitle(deleteLabel)}>
         <p className="text-sm text-string-muted">
           {description ?? t.common.deleteConfirm(deleteLabel)}
         </p>
@@ -66,7 +66,7 @@ export default function ConfirmDelete({ module, label, description, locale = "es
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-2 pt-6">
+        <div className="grid grid-cols-2 gap-2 pt-6 sm:flex sm:justify-end [&_button]:min-h-11">
           <button
             type="button"
             onClick={() => setDeleteId(null)}
