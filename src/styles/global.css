@@ -55,7 +55,7 @@
   .action-success:hover { background: var(--color-success-hover); }
   .action-danger:hover { background: var(--color-danger-hover); }
 
-  @media (pointer: coarse) {
+  @media (pointer: coarse), (width < 40rem) {
     :is(button, a).action-primary, .action-success, .action-danger { min-height: 2.75rem; }
   }
 

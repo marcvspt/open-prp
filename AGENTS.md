@@ -168,6 +168,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Orden de formulario: fecha → tipo → descripción → montos → método de pago/tarjeta → categoría → específicos. Usar helpers de campos.
 - `required: true` muestra asterisco rojo y debe corresponder a `NOT NULL`. Decimales como raw string hasta submit; color picker de ancho completo, sin reset.
 - Labels e inputs con `htmlFor`/`id`. Modales con `role="dialog"`, `aria-modal`, `aria-labelledby`, focus trap, Escape y autofocus. `DataTable` requiere `ariaLabel`.
+- Por debajo de 420 px, `PageHeader` muestra `t.common.add` junto al título y conserva la etiqueta completa para lectores de pantalla. Las acciones sólidas tienen un alto mínimo de 44 px bajo `sm` o con puntero grueso.
 - Disparadores CRUD: `data-create="module"`, `data-edit-{module}="id"`. CTA móvil junto al título, a la derecha.
 - No usar `alert()`, `confirm()` ni `prompt()` nativos; errores inline con `role="alert"` y borrado mediante `ConfirmDelete`.
 - Tabs con botones, roles APG, `aria-selected`, `aria-controls`, roving tabIndex y teclas ←/→/Home/End; paneles asociados. En móvil, tabs como Select junto al filtro de mes.

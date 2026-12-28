@@ -76,7 +76,7 @@ export const es = {
     deleteTitle: (label: string) => `Eliminar ${label}`,
     deleteConfirm: (label: string) => `¿Eliminar ${label}? Esta acción no se puede deshacer.`,
     editSingular: (s: string) => `Editar ${s}`,
-    newSingular: (s: string) => `Nuevo ${s}`,
+    newSingular: (s: string) => `Crear ${s}`,
   },
 
   field: {

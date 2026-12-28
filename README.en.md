@@ -440,7 +440,7 @@ INPUT_CLASS / COLOR_CLASS → classes
 | `FilterSelect.tsx` | Select that navigates to an href with the filter |
 | `FilterLinks.astro` | Filter pills with active state |
 | `CurrencySelect.tsx` | Saves the account currency through the API |
-| `PageHeader.astro` | Title + CTA button (`createLabel`/`createModule`) |
+| `PageHeader.astro` | Title and create button (`createLabel`/`createModule`). Below 420 px it displays “Add” and retains the full action for screen readers. |
 | `Sidebar.astro` | Navigation from `getAppNavigation` + Preferences + CurrencySelect + UserButton |
 
 ### CRUD modal implementation
