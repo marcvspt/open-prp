@@ -40,13 +40,13 @@ if (userId) return Astro.redirect(dashboardUrl);
           >
         </SignUpButton>
       </div>
-      <div class="grid grid-cols-2 gap-2 border-t border-border mt-7 pt-5">
-        <div class="col-span-2"><Preferences locale={locale} /></div>
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <a
           href={homeUrl}
-          class="col-span-2 inline-flex min-h-11 items-center justify-self-center px-3 text-sm text-string-muted underline-offset-4 hover:underline hover:text-primary-text"
+          class="inline-flex min-h-11 items-center text-sm text-string-muted underline-offset-4 hover:underline hover:text-primary-text"
           >{t.common.backHome}</a
         >
+        <Preferences locale={locale} compact />
       </div>
     </div>
   </main>

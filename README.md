@@ -167,7 +167,7 @@ Los repositorios y cálculos de dominio permanecen en `src/lib/modules/`. Las ut
 
 Enrutamiento i18n por directorio `[locale]` (config `i18n` en `astro.config.mjs`):
 `prefixDefaultLocale: true` (todos los locales con prefijo, incluido el por defecto),
-`redirectToDefaultLocale: true` (`/` redirige a `/es`) y `fallbackType: "redirect"`.
+`redirectToDefaultLocale: false` y `fallbackType: "redirect"`. La ruta `src/pages/index.astro` redirige `/` a `/es/` conservando los parámetros de consulta.
 `Astro.currentLocale` resuelve el locale de la URL; el patrón estándar en páginas es:
 
 ```ts
@@ -200,14 +200,16 @@ El build prerenderiza la landing `[locale]/index.astro` en ambos idiomas y el ar
 
 ## Autenticación / Middleware
 
-`src/middleware.ts` deja pasar las páginas prerenderizadas sin cargar los secretos de Turso y Clerk. Para SSR y API carga `src/lib/server/request-middleware.ts`, que usa `clerkMiddleware` de `@clerk/astro/server`.
+`src/middleware.ts` deja pasar la raíz y las páginas prerenderizadas sin cargar los secretos de Turso y Clerk. Para las demás rutas SSR y la API carga `src/lib/server/request-middleware.ts`. El login usa la sesión de Clerk para decidir si redirige al Dashboard. La consulta del perfil local se realiza al entrar en la sección privada.
 
 1. Clerk valida la sesión.
 2. `findOrCreate(clerkId)` crea el usuario local si no existe.
 3. `needsSync` — si falta email o display_name, sincroniza desde la API de Clerk (evita la llamada HTTP en cada request).
 4. Inyecta `context.locals.userId`, `context.locals.createdAt` y `context.locals.user`.
 5. Sin sesión, las rutas de la app redirigen al login del idioma solicitado, con o sin barra final. El propio login permanece público. Las rutas antiguas `/app/*` redirigen a `/es/app/*`.
-6. Si falla la resolución del usuario, el middleware detiene la solicitud antes de consultar datos privados. Devuelve HTTP 503 para páginas y JSON con HTTP 500 para la API.
+6. Si falla la resolución del usuario, el middleware detiene la solicitud antes de consultar datos privados. Las páginas muestran un aviso localizado (HTTP 503, sin caché) con opciones para reintentar la ruta original o volver al inicio. La API devuelve JSON con HTTP 500.
+
+Si falla un cambio de mes en el Dashboard, Resumen y Analíticas conservan los datos anteriores. El aviso identifica el mes que sigue visible y permite reintentar la consulta.
 
 Páginas públicas: `/es`, `/en`, `/es/app/login` y `/en/app/login`; `/` redirige a `/es`. Hooks de React desde `@clerk/astro/react` (no `@clerk/clerk-react`).
 
@@ -255,7 +257,9 @@ getDb() → cliente singleton @libsql/client/web
 
 La categoría general «Salud» (`health`, 🏥) está disponible en Despensa, Transacciones, Eventos y Plazos.
 
-ESM, se ejecuta con la última versión de Node. Inserta 3 métodos de pago globales (payroll, transfer, cash) y 30 categorías predefinidas en 6 secciones (pantry, tasks, transactions, installments, recurring-payments, events). La categoría general «Ropa» (`clothing`) está disponible en Transacciones y Plazos. «Mascotas» (`pets`, 🐾) está disponible en Despensa, Transacciones, Plazos y Pagos recurrentes. «Condimentos» (`seasonings`, 🧂) está disponible únicamente en Despensa.
+ESM, se ejecuta con la última versión de Node. Inserta 3 métodos de pago globales (payroll, transfer, cash) y 31 categorías predefinidas en 6 secciones (pantry, tasks, transactions, installments, recurring-payments, events). La categoría general «Ropa» (`clothing`) está disponible en Transacciones y Plazos. «Mascotas» (`pets`, 🐾) está disponible en Despensa, Transacciones, Plazos y Pagos recurrentes. «Condimentos» (`seasonings`, 🧂) está disponible únicamente en Despensa.
+
+«Regalos» está disponible en Transacciones y Plazos. «Préstamo» aparece en ambas secciones y en Pagos recurrentes. «Higiene» está disponible en Despensa y Transacciones. Transacciones, Plazos y Despensa permiten filtrar por «Sin categoría» (`category_id=uncategorized`).
 
 ```sh
 pnpm db:seed:dev    # usa .env.development
@@ -435,7 +439,7 @@ INPUT_CLASS / COLOR_CLASS → clases
 | `FilterSelect.tsx` | Select que navega a un href con el filtro |
 | `FilterLinks.astro` | Pills de filtro con estado activo |
 | `CurrencySelect.tsx` | Guarda la moneda de la cuenta mediante la API |
-| `PageHeader.astro` | Título + botón CTA (`createLabel`/`createModule`) |
+| `PageHeader.astro` | Título y botón de alta (`createLabel`/`createModule`). Por debajo de 420 px muestra «Agregar» y conserva la acción completa para lectores de pantalla. |
 | `Sidebar.astro` | Navegación desde `getAppNavigation` + Preferences + CurrencySelect + UserButton |
 
 ### Implementación del modal CRUD
@@ -528,7 +532,7 @@ Si hay más de diez movimientos, cada pastel muestra los nueve mayores y una úl
 - El resumen de Pagos recurrentes separa las plantillas, los registros, los conteos y los saldos por moneda. Si hay varias monedas, puedes cambiar entre ellas. El mes visible identifica los datos cargados. Si falla la consulta, puedes reintentarla antes de modificar registros.
 - Las tablas de Transacciones, Plazos, Cashback, Despensa, Tarjetas, Categorías, Métodos de pago y Pagos recurrentes muestran cada registro con etiquetas y acciones táctiles en móvil. Los formularios se abren desde abajo y mantienen visible el botón de cierre.
 - Plazos separa el saldo restante por moneda y muestra el mes de los datos. En Tarjetas, el desglose del adeudo se abre con un toque o con el teclado. Las notas se pueden leer completas sin editarlas.
-- El pie de la portada agrupa perfiles del autor, enlaces rápidos, recursos y licencia. La sección de preguntas frecuentes explica dónde se guardan los datos.
+- El pie de la portada agrupa perfiles del autor, enlaces rápidos, recursos y un enlace destacado a la [GNU General Public License v3.0](https://github.com/marcvspt/open-prp/blob/master/LICENSE) del repositorio. La sección de preguntas frecuentes explica dónde se guardan los datos.
 
 - En móvil, la portada y la aplicación comparten una cabecera con el botón «Menú». El panel se abre desde la derecha y permite recorrer los enlaces y preferencias con el teclado. Se cierra con Escape, el botón de cierre o al tocar fuera. El cambio de idioma conserva la sección enlazada, la ruta y los filtros.
 - `:focus-visible` global en `global.css`.
@@ -545,10 +549,14 @@ Declaradas con el schema `envField` de Astro en `astro.config.mjs` (`env.schema`
 
 | Variable | Contexto | Acceso | Descripción |
 |---|---|---|---|
+| `RATE_LIMIT_POINTS` | server | secret | Solicitudes permitidas por intervalo (5 por defecto) |
+| `RATE_LIMIT_DURATION` | server | secret | Duración del intervalo en segundos (60 por defecto) |
 | `TURSO_DB_URL` | server | secret | URL base de datos Turso |
 | `TURSO_DB_TOKEN` | server | secret | Token de autenticación Turso |
 | `PUBLIC_CLERK_PUBLISHABLE_KEY` | client | public | Publishable key de Clerk |
 | `CLERK_SECRET_KEY` | server | secret | Secret key de Clerk |
+
+`rate-limiter-flexible` cuenta las escrituras autenticadas de la API por usuario, método y patrón de ruta. Ambas variables aceptan enteros positivos. Al superar el límite, la API devuelve HTTP 429 y `Retry-After` en segundos. Se excluyen las lecturas y el cálculo automático de tarjetas. Cada instancia de Netlify mantiene su propio contador en memoria y lo pierde al reiniciarse.
 
 ## Pruebas
 

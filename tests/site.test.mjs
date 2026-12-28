@@ -22,6 +22,8 @@ for (const locale of locales) {
     assert.equal(html.match(/<h1\b/g)?.length, 1);
     assert.match(html, /<a\b[^>]*href="#main-content"/);
     assert.match(html, /<main\b[^>]*id="main-content"/);
+    const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
+    assert.match(footer, /<a\b[^>]*href="https:\/\/github\.com\/marcvspt\/open-prp\/blob\/master\/LICENSE"[^>]*>\s*GNU General Public License v3\.0/);
     assert.ok(html.includes(`rel="canonical" href="${landing(locale)}"`));
     for (const language of locales) {
       assert.ok(html.includes(`hreflang="${language}" href="${landing(language)}"`));

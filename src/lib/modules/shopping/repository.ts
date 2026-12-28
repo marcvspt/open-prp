@@ -1,3 +1,4 @@
+import { addCategoryFilter } from "@/lib/server/db/category-filter.ts";
 import { getDb } from "@/lib/server/db/client.ts";
 import { scopedFindById, scopedDelete, insertRow, applyUpdate, now, type SqlValue } from "@/lib/server/db/utils.ts";
 import type { ShoppingItem, ShoppingItemInput, ShoppingItemUpdate, ShoppingFilter } from "@/lib/types/shopping.ts";
@@ -15,7 +16,7 @@ export class ShoppingRepository {
     if (filter?.is_checked !== undefined) { conditions.push("is_checked = ?"); args.push(filter.is_checked ? 1 : 0); }
     if (filter?.is_completed !== undefined) { conditions.push("is_completed = ?"); args.push(filter.is_completed ? 1 : 0); }
     if (filter?.list_id) { conditions.push("list_id = ?"); args.push(filter.list_id); }
-    if (filter?.category) { conditions.push("category = ?"); args.push(filter.category); }
+    addCategoryFilter(conditions, args, filter?.category, "category");
     if (filter?.event_id) { conditions.push("event_id = ?"); args.push(filter.event_id); }
 
     const result = await db.execute({

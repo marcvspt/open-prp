@@ -76,7 +76,7 @@ export const es = {
     deleteTitle: (label: string) => `Eliminar ${label}`,
     deleteConfirm: (label: string) => `¿Eliminar ${label}? Esta acción no se puede deshacer.`,
     editSingular: (s: string) => `Editar ${s}`,
-    newSingular: (s: string) => `Nuevo ${s}`,
+    newSingular: (s: string) => `Crear ${s}`,
   },
 
   field: {
@@ -473,7 +473,8 @@ export const es = {
     housing: "Vivienda",
     salary: "Salario",
     freelance: "Freelance",
-    electronics: "Electrónica",
+    gifts: "Regalos",
+    loan: "Préstamo",
     furniture: "Muebles",
     "card-balance": "Saldo de tarjeta",
     subscriptions: "Suscripciones",
@@ -559,6 +560,7 @@ export const es = {
     unavailableDetail: "El servicio no está disponible en este momento. Vuelve a intentarlo en unos minutos.",
     categoryExists: (name: string) => `Ya existe una categoría "${name}". Edítala para agregar más secciones.`,
     api: {
+      "rate-limited": "Demasiadas solicitudes. Espera un momento y vuelve a intentarlo.",
       "internal-error": "Error interno del servidor.",
       unauthorized: "Inicia sesión para continuar.",
       "invalid-body": "Los datos enviados no son válidos.",
@@ -592,6 +594,7 @@ export const es = {
     monthUnavailable: "El mes seleccionado no está disponible.",
     network: "No se pudo conectar con el servidor.",
     invalidResponse: "El servidor devolvió una respuesta inválida.",
+    refreshMonth: (month: string) => `No se pudo cargar el mes seleccionado. Sigues viendo los datos de ${month}.`,
     refreshData: "El cambio se guardó, pero no se pudieron actualizar los datos de esta sección. Reintenta la actualización.",
     invalidNumber: (label: string) => `Introduce un número válido en ${label}.`,
     numberMinimum: (label: string, min: number) => `${label} debe ser mayor o igual que ${min}.`,

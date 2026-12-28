@@ -33,9 +33,13 @@ export function registerDataRefresh(module: string, handler: DataRefreshHandler)
   };
 }
 
-function showStatus(state: DataRefreshState) {
+function showStatus(state: DataRefreshState, message?: string) {
   const status = document.querySelector<HTMLElement>("[data-refresh-status]");
   if (!status) return;
+  if (state === "error") {
+    const alert = status.querySelector<HTMLElement>("[data-refresh-message]");
+    if (alert) alert.textContent = message ?? alert.dataset.refreshMessage ?? "";
+  }
   for (const element of status.querySelectorAll<HTMLElement>("[data-refresh-state]")) {
     element.hidden = element.dataset.refreshState !== state;
   }
@@ -102,7 +106,7 @@ export async function refreshCurrentSection(module: string) {
         return;
       }
       console.error("Section refresh failed", error);
-      showStatus("error");
+      showStatus("error", module === "dashboard" ? region.dataset.monthError : undefined);
     }
   } finally {
     if (!controller.signal.aborted) {

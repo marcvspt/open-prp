@@ -2,5 +2,5 @@
 export const SITE_DATA = {
   name: "Open PRP",
   fullName: "Open Personal Resource Planning",
-  license: "GPL-3.0",
+  license: "GNU General Public License v3.0",
 } as const;

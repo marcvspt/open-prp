@@ -31,7 +31,8 @@ export default defineConfig({
     locales: ["es", "en"],
     routing: {
       prefixDefaultLocale: true,
-      redirectToDefaultLocale: true,
+      // src/pages/index.astro preserves the query string when redirecting.
+      redirectToDefaultLocale: false,
       fallbackType: "redirect",
     },
   },
@@ -50,6 +51,12 @@ export default defineConfig({
 
   env: {
     schema: {
+      RATE_LIMIT_POINTS: envField.number({
+        context: 'server', access: 'secret', int: true, min: 1, default: 5,
+      }),
+      RATE_LIMIT_DURATION: envField.number({
+        context: 'server', access: 'secret', int: true, min: 1, default: 60,
+      }),
       TURSO_DB_URL: envField.string({
         context: 'server',
         access: 'secret',

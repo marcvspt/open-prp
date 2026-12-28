@@ -1,4 +1,6 @@
 ---
+import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
+
 export interface Props {
   title: string;
   createLabel?: string;
@@ -8,15 +10,19 @@ export interface Props {
 
 const { title, createLabel, createModule, mobileOnlyCTA } = Astro.props;
 const ctaClass = mobileOnlyCTA ? "sm:hidden" : "";
+const t = getLocaleDict(resolveLocale(Astro.currentLocale));
 ---
 
-<div class="flex items-center justify-between flex-wrap gap-2">
+<div class="flex items-center justify-between gap-2">
   <div class="flex min-w-0 items-center gap-2">
-    <h1 class="text-2xl font-bold text-string">{title}</h1>
+    <h1 class="wrap-anywhere text-xl font-bold text-string sm:text-2xl">{title}</h1>
     <slot name="title-status" />
   </div>
   {createLabel && createModule && (
-    <button data-create={createModule} class={`${ctaClass} px-4 py-2 action-primary text-sm rounded-lg cursor-pointer`}>{createLabel}</button>
+    <button type="button" data-create={createModule} class={`${ctaClass} shrink-0 px-3 py-2 action-primary text-sm font-medium rounded-lg cursor-pointer sm:px-4`}>
+      <span class="min-[420px]:hidden">{t.common.add}<span class="sr-only"> — </span></span>
+      <span class="max-[420px]:sr-only">{createLabel}</span>
+    </button>
   )}
   {!createLabel && <slot name="actions" />}
 </div>

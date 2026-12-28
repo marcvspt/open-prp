@@ -20,7 +20,7 @@
     html:has([data-menu-trigger]) { scroll-padding-top: 4rem; }
 
     .mobile-panel {
-      @apply invisible fixed top-0 right-0 z-50 h-dvh w-[min(22rem,calc(100%_-_2rem))] translate-x-full shadow-xl;
+      @apply invisible fixed top-0 right-0 z-50 h-dvh w-[min(22rem,calc(100%-2rem))] translate-x-full shadow-xl;
     }
 
     .mobile-panel:where([aria-modal], [inert]) {
@@ -36,7 +36,7 @@
   }
 
   .skip-link {
-    @apply fixed top-2 left-2 z-[100] -translate-y-28 rounded-lg bg-panel px-4 py-3 text-primary-text focus:translate-y-0;
+    @apply fixed top-2 left-2 z-100 -translate-y-28 rounded-lg bg-panel px-4 py-3 text-primary-text focus:translate-y-0;
   }
 
   .landing-action {
@@ -55,7 +55,7 @@
   .action-success:hover { background: var(--color-success-hover); }
   .action-danger:hover { background: var(--color-danger-hover); }
 
-  @media (pointer: coarse) {
+  @media (pointer: coarse), (width < 40rem) {
     :is(button, a).action-primary, .action-success, .action-danger { min-height: 2.75rem; }
   }
 

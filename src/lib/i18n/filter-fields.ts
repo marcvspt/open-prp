@@ -1,3 +1,4 @@
+import { NO_CATEGORY } from "@/lib/category-filter.ts";
 import type { Locale } from "@/lib/i18n/es.ts";
 
 export const FILTER_WRAP_CLASS = "min-w-0 w-full sm:w-48";
@@ -10,7 +11,10 @@ export const BTN_CLEAR = (t: Locale) => t.filter.btnClear;
 
 export const FILTER_ALL_TYPES = (t: Locale) => t.filter.allTypes;
 export const FILTER_ALL_STATUS_TASKS = (t: Locale) => t.filter.allStatusTasks;
-export const FILTER_ALL_CATEGORIES = (t: Locale) => t.filter.allCategories;
+export const categoryFilterOptions = (t: Locale) => [
+  { value: "", label: t.filter.allCategories },
+  { value: NO_CATEGORY, label: t.field.noCategory },
+];
 export const FILTER_ALL_CARDS = (t: Locale) => t.filter.allCards;
 export const FILTER_ALL_PAYMENT_METHODS = (t: Locale) => t.filter.allPaymentMethods;
 export const FILTER_ALL_STATUS_INSTALLMENTS = (t: Locale) => t.filter.allStatusInstallments;
