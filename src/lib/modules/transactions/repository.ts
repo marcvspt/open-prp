@@ -1,3 +1,4 @@
+import { addCategoryFilter } from "@/lib/server/db/category-filter.ts";
 import { getDb } from "@/lib/server/db/client.ts";
 import { scopedFindById, scopedDelete, insertRow, applyUpdate, type SqlValue } from "@/lib/server/db/utils.ts";
 import { lastDayOfMonth } from "@/lib/date.ts";
@@ -11,7 +12,7 @@ export class TransactionRepository {
     const args: (string | number | boolean | null)[] = [userId];
 
     if (filter?.type) { conditions.push("type = ?"); args.push(filter.type); }
-    if (filter?.category_id) { conditions.push("category_id = ?"); args.push(filter.category_id); }
+    addCategoryFilter(conditions, args, filter?.category_id);
     if (filter?.payment_method_id) { conditions.push("payment_method_id = ?"); args.push(filter.payment_method_id); }
     if (filter?.q) { conditions.push("description LIKE ?"); args.push(`%${filter.q}%`); }
     if (filter?.month) {

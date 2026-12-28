@@ -2,6 +2,8 @@
 import DashboardContent from "@/components/app/dashboard/DashboardContent.astro";
 import DashboardAnalytics from "@/components/app/dashboard/DashboardAnalytics.tsx";
 import { loadDashboardMonth } from "@/lib/dashboard/load.ts";
+import { monthLabel } from "@/lib/date.ts";
+import { getLocaleDict } from "@/lib/i18n/locale.ts";
 import type { LocaleCode } from "@/lib/i18n/locale.ts";
 
 interface Props {
@@ -12,11 +14,12 @@ interface Props {
 }
 
 const { userId, month, locale, initialTab } = Astro.props;
+const t = getLocaleDict(locale);
 const data = await loadDashboardMonth(userId, month);
 const preferredCurrency = Astro.locals.user?.preferred_currency;
 ---
 
-<div data-module="dashboard">
+<div data-module="dashboard" data-month-error={t.error.refreshMonth(monthLabel(month, locale))}>
   <div data-tab-content="summary" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" tabindex="0" class:list={["tab-content pt-4", { hidden: initialTab !== "summary" }]}>
     <DashboardContent data={data} month={month} locale={locale} />
   </div>

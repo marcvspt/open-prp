@@ -1,3 +1,4 @@
+import { addCategoryFilter } from "@/lib/server/db/category-filter.ts";
 import { getDb } from "@/lib/server/db/client.ts";
 import { scopedFindById, scopedDelete, insertRow, applyUpdate, type SqlValue } from "@/lib/server/db/utils.ts";
 import type { Task, TaskInput, TaskFilter } from "@/lib/types/task.ts";
@@ -9,7 +10,7 @@ export class TaskRepository {
     const args: (string | number | boolean | null)[] = [userId];
 
     if (filter?.is_completed !== undefined) { conditions.push("is_completed = ?"); args.push(filter.is_completed ? 1 : 0); }
-    if (filter?.category) { conditions.push("category = ?"); args.push(filter.category); }
+    addCategoryFilter(conditions, args, filter?.category, "category");
     if (filter?.due_date_from) { conditions.push("due_date >= ?"); args.push(filter.due_date_from); }
     if (filter?.due_date_to) { conditions.push("due_date <= ?"); args.push(filter.due_date_to); }
 

@@ -167,7 +167,7 @@ Repositories and domain calculations remain in `src/lib/modules/`. API and datab
 
 i18n routing by `[locale]` directory (the `i18n` config in `astro.config.mjs`):
 `prefixDefaultLocale: true` (all locales prefixed, including the default),
-`redirectToDefaultLocale: true` (`/` redirects to `/es`) and `fallbackType: "redirect"`.
+`redirectToDefaultLocale: false` and `fallbackType: "redirect"`. The `src/pages/index.astro` route redirects `/` to `/es/` and preserves query parameters.
 `Astro.currentLocale` resolves the URL locale; the standard pattern in pages is:
 
 ```ts
@@ -200,14 +200,16 @@ The build prerenders the landing page `[locale]/index.astro` in both languages a
 
 ## Authentication / Middleware
 
-`src/middleware.ts` skips session handling for prerendered pages so they can build without Turso and Clerk secrets. For SSR and API requests it loads `src/lib/server/request-middleware.ts`, which uses `clerkMiddleware` from `@clerk/astro/server`.
+`src/middleware.ts` skips session handling for the root and prerendered pages without loading Turso and Clerk secrets. Other SSR and API requests load `src/lib/server/request-middleware.ts`. Login uses the Clerk session to decide whether to redirect to the Dashboard. Private pages then load the local profile.
 
 1. Clerk validates the session.
 2. `findOrCreate(clerkId)` creates the local user if it doesn't exist.
 3. `needsSync` — if email or display_name is missing, syncs from the Clerk API (avoids the HTTP call on every request).
 4. Injects `context.locals.userId`, `context.locals.createdAt` and `context.locals.user`.
 5. Without a session, app routes redirect to the requested language's login page with or without a trailing slash. Login itself stays public. Legacy `/app/*` routes redirect to `/es/app/*`.
-6. If user resolution fails, the middleware stops the request before loading private data. Pages return HTTP 503 and API requests receive JSON with HTTP 500.
+6. If user resolution fails, the middleware stops the request before loading private data. Pages show a localized notice (HTTP 503, no caching) with links to retry the original page or return home. API requests receive JSON with HTTP 500.
+
+If a month change fails on the Dashboard, Summary and Analytics keep the previous data. The notice identifies the month still on screen and lets the user retry the query.
 
 Public pages: `/es`, `/en`, `/es/app/login` and `/en/app/login`; `/` redirects to `/es`. React hooks from `@clerk/astro/react` (not `@clerk/clerk-react`).
 
@@ -255,7 +257,9 @@ getDb() → @libsql/client/web singleton client
 
 The global Health category (`health`, 🏥) is available in Pantry, Transactions, Events and Installments.
 
-ESM, runs with the latest Node version. Inserts 3 global payment methods (payroll, transfer, cash) and 30 predefined categories in 6 sections (pantry, tasks, transactions, installments, recurring-payments, events). The global Clothing category (`clothing`) is available in Transactions and Installments. Pets (`pets`, 🐾) is available in Pantry, Transactions, Installments and Recurring payments. Seasonings (`seasonings`, 🧂) is available only in Pantry.
+ESM, runs with the latest Node version. Inserts 3 global payment methods (payroll, transfer, cash) and 31 predefined categories in 6 sections (pantry, tasks, transactions, installments, recurring-payments, events). The global Clothing category (`clothing`) is available in Transactions and Installments. Pets (`pets`, 🐾) is available in Pantry, Transactions, Installments and Recurring payments. Seasonings (`seasonings`, 🧂) is available only in Pantry.
+
+Gifts is available in Transactions and Installments. Loan is available in both sections and in Recurring payments. Hygiene is available in Pantry and Transactions. Transactions, Installments and Pantry offer a “No category” filter (`category_id=uncategorized`).
 
 ```sh
 pnpm db:seed:dev    # uses .env.development
@@ -529,7 +533,7 @@ When there are more than ten movements, each pie chart shows the nine largest an
 - The recurring payments summary separates templates, entries, counts and balances by currency. You can switch between currencies when more than one is available. The displayed month identifies the loaded records. If loading fails, retry the query before changing records.
 - On mobile, Transactions, Installments, Cashback, Pantry, Cards, Categories, Payment Methods and Recurring Payments tables show labeled records with touch-friendly actions. Forms open at the bottom with the close button always visible.
 - Installments shows the month of the displayed data and separate remaining balances by currency. The card debt breakdown opens with a tap or the keyboard. Notes can be expanded without editing them.
-- The landing footer groups author profiles, quick links, resources and license information. The FAQ explains where data is stored.
+- The landing footer groups author profiles, quick links, resources and a prominent link to the repository’s [GNU General Public License v3.0](https://github.com/marcvspt/open-prp/blob/master/LICENSE). The FAQ explains where data is stored.
 
 - On mobile, the landing page and app share a header with a “Menu” button. The panel slides in from the right and supports keyboard navigation through links and preferences. Press Escape, use the close button or tap outside to dismiss it. Switching languages preserves the linked section, route and filters.
 - Global `:focus-visible` in `global.css`.
@@ -546,10 +550,14 @@ Declared with Astro's `envField` schema in `astro.config.mjs` (`env.schema`). Th
 
 | Variable | Context | Access | Description |
 |---|---|---|---|
+| `RATE_LIMIT_POINTS` | server | secret | Allowed requests per window (default 5) |
+| `RATE_LIMIT_DURATION` | server | secret | Window in seconds (default 60) |
 | `TURSO_DB_URL` | server | secret | Turso database URL |
 | `TURSO_DB_TOKEN` | server | secret | Turso auth token |
 | `PUBLIC_CLERK_PUBLISHABLE_KEY` | client | public | Clerk publishable key |
 | `CLERK_SECRET_KEY` | server | secret | Clerk secret key |
+
+`rate-limiter-flexible` counts authenticated API writes per user, method and route pattern. Both settings accept positive integers. Requests over the limit receive HTTP 429 and `Retry-After` in seconds. Reads and automatic card calculations are excluded. Each Netlify instance maintains its own in-memory counter, which resets on restart.
 
 ## Tests
 

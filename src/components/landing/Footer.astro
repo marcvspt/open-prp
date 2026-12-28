@@ -47,7 +47,10 @@ const profiles = [
     </div>
     <p class="mt-8 border-t border-border pt-6 text-center text-sm leading-relaxed text-string-muted">
       © {new Date().getFullYear()} {SITE_DATA.name}. {t.landing.licenseIntro}{" "}
-      <a class="font-semibold text-primary-text underline underline-offset-4" href={SITE_LINKS.license}>{SITE_DATA.license}</a>.
+      <a class="mt-3 block text-balance text-3xl font-bold leading-tight tracking-tight text-primary-text underline-offset-4 hover:underline sm:text-5xl lg:text-6xl"
+        href={SITE_LINKS.license} target="_blank" rel="noopener noreferrer">
+        {SITE_DATA.license}<span class="sr-only"> — {t.landing.opensNewTab}</span>
+      </a>
     </p>
   </div>
 </footer>

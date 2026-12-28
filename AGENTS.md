@@ -67,6 +67,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Ejecutar queries independientes con `Promise.all`; no acumular round-trips de Turso en serie. Leer `Astro.locals.user` para datos del usuario ya consultados por middleware.
 - Islas React reciben datos iniciales SSR por props (`initialData={JSON.stringify(...)}`); refetchean al cambiar filtros o tras mutaciones según el patrón existente.
 - `src/lib/dashboard/load.ts` carga el Dashboard en modo de solo lectura. Resumen calcula los saldos de tarjetas abiertas con los movimientos del mes. Analíticas reutiliza esos movimientos. En Tarjetas, `POST /api/card-monthly/calculate` guarda los estados mensuales de crédito abiertos y conserva los estados ya pagados.
+- Para fallos de `monthchange` en Dashboard, `RefreshStatus` usa el mensaje de `data-month-error` del fragmento SSR visible con el mes cargado. Reservar `refreshData` para actualizaciones tras un guardado.
 - El Dashboard reutiliza `TabBarWithMonth` con un selector mensual compartido entre Resumen (predeterminada) y Analíticas (`?tab=analytics`). `DashboardPanels.astro` carga los datos una vez y `monthchange` actualiza ambos paneles mediante el fragmento SSR `[data-module="dashboard"]`. Las métricas de Resumen conservan sus reglas de balance.
 - `DashboardBalanceSummary` resalta el balance en un panel que agrupa los importes del mes por moneda. En móvil, el balance ocupa todo el ancho sobre ingresos y gastos. `DashboardContent.astro` muestra los conteos debajo en una franja SSR.
 - En Analíticas, el selector compartido indica el mes de las gráficas. Los encabezados de Actividad diaria y Gastos por categoría muestran sus títulos. El destacado muestra el nombre de la categoría de mayor gasto y el tooltip de cada barra muestra el total de su categoría.
@@ -94,7 +95,8 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 
 ## Autenticación y secretos
 
-- `src/middleware.ts` omite la sesión en rutas prerenderizadas y carga `src/lib/server/request-middleware.ts` dinámicamente para SSR y API. Mantener los imports de secretos y repositorios fuera del punto de entrada estático para que generar las landings no requiera secretos.
+- `src/middleware.ts` omite la sesión en la raíz y en rutas prerenderizadas. Con `redirectToDefaultLocale: false`, `src/pages/index.astro` redirige a la portada canónica conservando la consulta. Las demás rutas cargan `src/lib/server/request-middleware.ts` dinámicamente. El login usa Clerk sin consultar Turso. Mantener los imports de secretos y repositorios fuera del punto de entrada estático.
+- Ante un fallo al resolver la cuenta, servir `[locale]/unavailable.astro` mediante reescritura interna con HTTP 503, `no-store` y `noindex`. Conservar la URL original para el reintento manual. Si se visita directamente la página de error, el reintento lleva al Dashboard.
 - `requiresAppSession` compara rutas con y sin barra final. Si falla la resolución del usuario, detener la solicitud antes de renderizar la app (503) o ejecutar la API (500 JSON). El fallo de sincronización opcional del perfil no invalida un usuario ya resuelto.
 - Middleware Clerk resuelve el usuario y expone `userId`, `createdAt` y `user` en locals. Sin sesión, protege las rutas app excepto login y redirige al login localizado; las landings son públicas.
 - Sincronizar perfil desde Clerk solo si falta email o display_name; evitar una llamada remota en cada request.
@@ -113,6 +115,11 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - `POST /api/card-monthly/pay` registra el pago y su remanente dentro de una transacción. El servidor comprueba saldo, moneda y propiedad, y devuelve el estado pagado. Tras el guardado, emitir `datachange` para actualizar Tarjetas. Consultar las deudas después de terminar los cálculos.
 - Excepción: `src/lib/ui/data-refresh.ts` usa `fetch` para fragmentos HTML SSR; no pasa por el cliente JSON.
 ## Base de datos y API
+
+- El middleware usa `rate-limiter-flexible` en memoria por instancia, usuario Clerk, método y patrón de ruta de escritura de API. `RATE_LIMIT_POINTS` (5) y `RATE_LIMIT_DURATION` (60 segundos) son enteros positivos de servidor. Responder 429 con `rate-limited` y `Retry-After`. Excluir lecturas y el cálculo automático paralelo de tarjetas.
+- Los filtros de Transacciones, Plazos y Despensa usan `category_id=uncategorized` para «Sin categoría» (NULL o cadena vacía). Reservar el valor vacío del filtro para todas las categorías. No enviar el valor especial en formularios CRUD.
+- `gifts` corresponde a Transacciones y Plazos, `loan` también a Pagos recurrentes y `hygiene` a Despensa y Transacciones. La semilla omite `electronics`.
+- El pie de la landing destaca el nombre completo de la licencia y enlaza a `LICENSE` del repositorio mediante `SITE_LINKS.license`.
 
 - Esquema modular e idempotente en `db/schemas/*.sql`. Semilla existente en `db/seed.js`.
 - Cada cambio de esquema actualiza el SQL final correspondiente en `db/schemas/` y entrega el SQL de migración de producción directamente en el chat para que el usuario lo ejecute, sin crear archivos de migración ni otros archivos separados para entregarlo.
@@ -156,7 +163,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Mantener `Select` para el filtro de mes y `MultiSelect` en los filtros existentes de selección múltiple. En esos filtros, tener seleccionadas todas las opciones equivale a no restringir los resultados.
 - Cuando se solicite «Seleccionar todo», añadir una acción accesible separada de las opciones. Indicar si abarca los resultados filtrados o la lista completa y aplicarla solo a las opciones habilitadas dentro de ese alcance.
 - `MultiSelect` enfoca la lista al abrir, usa `aria-selected` y muestra marcas decorativas. La acción masiva se ubica fuera de la lista y abarca todas sus opciones habilitadas. Los desplegables de selección comparten el cálculo de posición.
-- `Preferences.astro` comparte el enlace de idioma (globo y código de destino) y el interruptor claro/oscuro. Seguir el sistema hasta que se guarde una elección.
+- `Preferences.astro` comparte el enlace de idioma (globo y código de destino) y el interruptor claro/oscuro. Usar `compact` a la derecha de «Mi cuenta» en el sidebar, fuera de `data-user-area`, y de «Volver al inicio» en el login. Seguir el sistema hasta que se guarde una elección.
 - `CurrencySelect` guarda la moneda global en la cuenta. En las altas de transacciones, cashback, plazos y pagos recurrentes, `createIndexRoutes` usa `usePreferredCurrency` para tomarla de `locals.user`. Omitir la moneda del formulario y del payload CRUD para conservar la original en edición.
 - Orden de formulario: fecha → tipo → descripción → montos → método de pago/tarjeta → categoría → específicos. Usar helpers de campos.
 - `required: true` muestra asterisco rojo y debe corresponder a `NOT NULL`. Decimales como raw string hasta submit; color picker de ancho completo, sin reset.

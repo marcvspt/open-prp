@@ -62,7 +62,7 @@ async function seed() {
     { name: "seasonings", sections: ["pantry"], icon: "🧂", color: "#d97706" },
     { name: "candy", sections: ["pantry"], icon: "🍬", color: "#ec4899" },
     { name: "school", sections: ["pantry", "events", "transactions", "installments", "recurring-payments"], icon: "📚", color: "#3b82f6" },
-    { name: "hygiene", sections: ["pantry"], icon: "🧴", color: "#06b6d4" },
+    { name: "hygiene", sections: ["pantry", "transactions"], icon: "🧴", color: "#06b6d4" },
     { name: "drinks", sections: ["pantry"], icon: "🥤", color: "#0ea5e9" },
     { name: "automotive", sections: ["pantry", "transactions", "installments", "recurring-payments"], icon: "🚗", color: "#64748b" },
     { name: "pets", sections: ["pantry", "transactions", "installments", "recurring-payments"], icon: "🐾", color: "#f59e0b" },
@@ -80,7 +80,8 @@ async function seed() {
     { name: "salary", sections: ["transactions", "recurring-payments"], icon: "💰", color: "#22c55e" },
     { name: "freelance", sections: ["transactions", "recurring-payments"], icon: "💻", color: "#6366f1" },
     // Installments
-    { name: "electronics", sections: ["installments", "transactions"], icon: "📱", color: "#3b82f6" },
+    { name: "gifts", sections: ["transactions", "installments"], icon: "🎁", color: "#ec4899" },
+    { name: "loan", sections: ["transactions", "installments", "recurring-payments"], icon: "🤝", color: "#3b82f6" },
     { name: "furniture", sections: ["installments", "transactions", "recurring-payments"], icon: "🪑", color: "#f97316" },
     { name: "card-balance", sections: ["installments", "transactions"], icon: "💳", color: "#ef4444" },
     // Recurring payments

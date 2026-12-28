@@ -1,6 +1,7 @@
 import { clerkMiddleware, createClerkClient } from "@clerk/astro/server";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { CLERK_SECRET_KEY } from "astro:env/server";
+import { CLERK_SECRET_KEY, RATE_LIMIT_POINTS, RATE_LIMIT_DURATION } from "astro:env/server";
+import { createWriteLimiter } from "@/lib/server/rate-limit.ts";
 import { UserRepository } from "@/lib/modules/users/repository.ts";
 import { currentMonthStr, isAvailableMonth } from "@/lib/date.ts";
 import { errorResponse } from "@/lib/server/api-helpers.ts";
@@ -8,11 +9,23 @@ import { requiresAppSession } from "@/lib/server/app-route.ts";
 import { resolveLocale } from "@/lib/i18n/locale.ts";
 
 const clerkApi = createClerkClient({ secretKey: CLERK_SECRET_KEY });
+const limitWrite = createWriteLimiter(RATE_LIMIT_POINTS, RATE_LIMIT_DURATION);
 
 export const requestMiddleware = clerkMiddleware(async (auth, context, next) => {
+  const locale = resolveLocale(context.params.locale ?? context.currentLocale);
+  const loginPath = getRelativeLocaleUrl(locale, "/app/login");
+  const path = context.url.pathname;
+  // Login only uses Clerk's auth() to redirect an existing session.
+  if (path.replace(/\/$/, "") === loginPath.replace(/\/$/, "")) return next();
+  let stage = "session";
   try {
     const { userId: clerkId } = auth();
     if (clerkId) {
+      stage = "rate-limit";
+      const limited = await limitWrite(clerkId, context.request.method, context.routePattern);
+      if (limited) return limited;
+
+      stage = "local-profile";
       const repo = new UserRepository();
       const user = await repo.findOrCreate(clerkId, "", undefined);
       if (!user.id) throw new Error("Missing local user ID");
@@ -32,10 +45,7 @@ export const requestMiddleware = clerkMiddleware(async (auth, context, next) => 
       context.locals.createdAt = user.created_at;
       context.locals.user = user;
     } else {
-      const locale = resolveLocale(context.params.locale ?? context.currentLocale);
       const appPath = getRelativeLocaleUrl(locale, "/app");
-      const loginPath = getRelativeLocaleUrl(locale, "/app/login");
-      const path = context.url.pathname;
 
       if (path === "/app" || path.startsWith("/app/")) {
         return context.redirect(`/es${path}`);
@@ -45,10 +55,15 @@ export const requestMiddleware = clerkMiddleware(async (auth, context, next) => 
         return context.redirect(loginPath);
       }
     }
-  } catch {
-    console.error("Middleware user resolution failed");
+  } catch (error) {
+    // Do not log the exception, which may include private connection details.
+    const cause = error instanceof Error ? error.cause : undefined;
+    const status = cause instanceof Error && "status" in cause ? cause.status : undefined;
+    console.error("Middleware user resolution failed", {
+      stage,
+      upstreamStatus: typeof status === "number" ? status : undefined,
+    });
     if (context.url.pathname.startsWith("/api/")) return errorResponse("internal-error", 500);
-    const locale = resolveLocale(context.params.locale ?? context.currentLocale);
     return next(getRelativeLocaleUrl(locale, "/unavailable"));
   }
   if (context.locals.userId && context.request.method === "GET") {

@@ -1,5 +1,5 @@
 export const API_ERROR_CODES = [
-  "internal-error", "unauthorized", "invalid-body", "not-found",
+  "internal-error", "rate-limited", "unauthorized", "invalid-body", "not-found",
   "name-required", "description-required", "card-fields-required", "invalid-card-type",
   "transaction-fields-required", "event-fields-required", "cashback-fields-required",
   "installment-fields-required", "recurring-payment-fields-required", "invalid-recurring-payment-day", "month-required",

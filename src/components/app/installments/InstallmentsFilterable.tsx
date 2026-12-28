@@ -7,7 +7,7 @@ import Pagination from "@/components/app/ui/Pagination.tsx";
 import type { Installment } from "@/lib/types/installment.ts";
 import type { PaginatedResponse } from "@/lib/types/api.ts";
 import { formatDate } from "@/lib/date.ts";
-import { FILTER_WRAP_CLASS, FILTER_INPUT_CLASS, FILTER_LIMPIAR_CLASS, FILTER_GRID_CLASS, FILTER_CTA_CLASS, BTN_CLEAR, FILTER_ALL_CATEGORIES, FILTER_ALL_PAYMENT_METHODS, FILTER_ALL_STATUS_INSTALLMENTS, FILTER_ALL_MONTHS, FILTER_SEARCH_DESC, FILTER_LABEL_CATEGORY, FILTER_LABEL_PAYMENT_METHOD, FILTER_LABEL_STATUS } from "@/lib/i18n/filter-fields.ts";
+import { FILTER_WRAP_CLASS, FILTER_INPUT_CLASS, FILTER_LIMPIAR_CLASS, FILTER_GRID_CLASS, FILTER_CTA_CLASS, BTN_CLEAR, categoryFilterOptions, FILTER_ALL_PAYMENT_METHODS, FILTER_ALL_STATUS_INSTALLMENTS, FILTER_ALL_MONTHS, FILTER_SEARCH_DESC, FILTER_LABEL_CATEGORY, FILTER_LABEL_PAYMENT_METHOD, FILTER_LABEL_STATUS } from "@/lib/i18n/filter-fields.ts";
 import { BTN_EDIT, BTN_DELETE } from "@/lib/i18n/general-fields.ts";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider.tsx";
 import { getLocaleDict } from "@/lib/i18n/locale.ts";
@@ -83,7 +83,7 @@ export default function InstallmentsFilterable({ initialMonth, activeOnly: initi
               <Select
                 value={filters.category_id || ""}
                 onChange={(v) => setFilter("category_id", v)}
-                options={[{ value: "", label: FILTER_ALL_CATEGORIES(t) }, ...categories.map(c => ({ value: c.id, label: `${c.icon || "📂"} ${c.name}` }))]}
+                options={[...categoryFilterOptions(t), ...categories.map(c => ({ value: c.id, label: `${c.icon || "📂"} ${c.name}` }))]}
                 placeholder={FILTER_LABEL_CATEGORY(t)}
                 ariaLabel={FILTER_LABEL_CATEGORY(t)}
               />

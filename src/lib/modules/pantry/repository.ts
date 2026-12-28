@@ -1,3 +1,4 @@
+import { addCategoryFilter } from "@/lib/server/db/category-filter.ts";
 import { getDb } from "@/lib/server/db/client.ts";
 import { scopedFindById, scopedDelete, insertRow, applyUpdate, type SqlValue } from "@/lib/server/db/utils.ts";
 import type { PantryItem, PantryItemInput, PantryItemUpdate, PantryFilter } from "@/lib/types/pantry.ts";
@@ -8,7 +9,7 @@ export class PantryRepository {
     const conditions: string[] = ["user_id = ?"];
     const args: (string | number | boolean | null)[] = [userId];
 
-    if (filter?.category_id) { conditions.push("category_id = ?"); args.push(filter.category_id); }
+    addCategoryFilter(conditions, args, filter?.category_id);
     if (filter?.q) { conditions.push("(description LIKE ? OR notes LIKE ?)"); args.push(`%${filter.q}%`, `%${filter.q}%`); }
 
     const result = await db.execute({

@@ -2,7 +2,7 @@ import { useFilteredData } from "@/lib/ui/useFilteredData.ts";
 import LoadingSpinner from "@/components/app/ui/LoadingSpinner.tsx";
 import Select from "@/components/ui/Select.tsx";
 import type { PantryItem } from "@/lib/types/pantry.ts";
-import { FILTER_WRAP_CLASS, FILTER_INPUT_CLASS, FILTER_LIMPIAR_CLASS, FILTER_GRID_CLASS, FILTER_CTA_CLASS, BTN_CLEAR, FILTER_ALL_CATEGORIES, FILTER_SEARCH_PANTRY, FILTER_LABEL_CATEGORY } from "@/lib/i18n/filter-fields.ts";
+import { FILTER_WRAP_CLASS, FILTER_INPUT_CLASS, FILTER_LIMPIAR_CLASS, FILTER_GRID_CLASS, FILTER_CTA_CLASS, BTN_CLEAR, categoryFilterOptions, FILTER_SEARCH_PANTRY, FILTER_LABEL_CATEGORY } from "@/lib/i18n/filter-fields.ts";
 import { BTN_EDIT, BTN_DELETE } from "@/lib/i18n/general-fields.ts";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider.tsx";
 import { getLocaleDict } from "@/lib/i18n/locale.ts";
@@ -35,7 +35,7 @@ export default function PantryFilterable({ categories, initialData, locale = "es
               <Select
                 value={filters.category_id || ""}
                 onChange={(v) => setFilter("category_id", v)}
-                options={[{ value: "", label: FILTER_ALL_CATEGORIES(t) }, ...categories.map(c => ({ value: c.id, label: `${c.icon || "📦"} ${c.name}` }))]}
+                options={[...categoryFilterOptions(t), ...categories.map(c => ({ value: c.id, label: `${c.icon || "📦"} ${c.name}` }))]}
                 placeholder={FILTER_LABEL_CATEGORY(t)}
                 ariaLabel={FILTER_LABEL_CATEGORY(t)}
               />

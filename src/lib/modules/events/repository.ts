@@ -1,3 +1,4 @@
+import { addCategoryFilter } from "@/lib/server/db/category-filter.ts";
 import { getDb } from "@/lib/server/db/client.ts";
 import { scopedFindById, scopedDelete, insertRow, applyUpdate, type SqlValue } from "@/lib/server/db/utils.ts";
 import type { Event, CreateEventInput, UpdateEventInput, EventFilter } from "@/lib/types/event.ts";
@@ -18,7 +19,7 @@ export class EventRepository {
         args.push(...statuses);
       }
     }
-    if (filter?.category_id) { conditions.push("category_id = ?"); args.push(filter.category_id); }
+    addCategoryFilter(conditions, args, filter?.category_id);
     if (filter?.date_from) { conditions.push("start_date >= ?"); args.push(filter.date_from); }
     if (filter?.date_to) { conditions.push("start_date <= ?"); args.push(filter.date_to); }
 
