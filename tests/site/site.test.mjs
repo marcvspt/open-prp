@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const origin = "https://oprp.marcvspt.tech";
@@ -20,6 +20,19 @@ for (const locale of locales) {
     const html = read(`${locale}/index.html`);
     assert.ok(html.includes(`<html lang="${locale}"`));
     assert.equal(html.match(/<h1\b/g)?.length, 1);
+    assert.equal(html.match(/<main\b/g)?.length, 1);
+    assert.ok(!html.includes("ClerkLocaleBridge"), "La portada no necesita la isla de Clerk");
+    const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, "Hay identificadores duplicados");
+    for (const [, anchor] of html.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g)) {
+      assert.ok(ids.includes(anchor), `Falta el destino #${anchor}`);
+    }
+    const json = html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(json, "Faltan datos estructurados");
+    const graph = JSON.parse(json)["@graph"];
+    for (const type of ["WebSite", "WebApplication"]) {
+      assert.ok(graph.some(entry => entry["@type"] === type && entry.url === landing(locale)), type);
+    }
     assert.match(html, /<a\b[^>]*href="#main-content"/);
     assert.match(html, /<main\b[^>]*id="main-content"/);
     const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
@@ -31,6 +44,10 @@ for (const locale of locales) {
 
     const image = `social-${locale}.png`;
     assert.ok(html.includes(`property="og:image" content="${origin}/${image}"`));
-    assert.ok(statSync(`dist/${image}`).size > 0);
+    assert.match(html, /property="og:image:alt" content="[^"]+"/);
+    assert.match(html, /name="twitter:image:alt" content="[^"]+"/);
+    const png = readFileSync(`dist/${image}`);
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
   });
 }

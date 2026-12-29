@@ -40,7 +40,7 @@ const defaultForm = { description: "", category_id: "", location: "", start_date
 <div data-module="events" class="space-y-4">
   <PageHeader title={t.page.events} createLabel={t.cta.newEvent} createModule="events" />
   {items.length === 0 ? (
-    <div class="text-string-muted text-sm">{t.empty.events}</div>
+    <p class="empty-state empty-panel">{t.empty.events}</p>
   ) : (
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
       {items.map(ev => {

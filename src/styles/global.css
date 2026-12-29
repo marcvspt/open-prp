@@ -59,6 +59,14 @@
     :is(button, a).action-primary, .action-success, .action-danger { min-height: 2.75rem; }
   }
 
+  .empty-state {
+    @apply grid min-h-24 place-items-center px-5 py-6 text-center text-sm leading-relaxed text-string-muted;
+  }
+
+  .empty-panel {
+    @apply rounded-xl border border-border bg-panel;
+  }
+
   main table { font-variant-numeric: tabular-nums; }
 }
 

@@ -320,7 +320,7 @@ export default function RecurringPaymentsMonthly({ initialMonth, preferredCurren
         {renderTypeStats("income", t.stat.incomes, "text-success", "📥")}
         {renderTypeStats("expense", t.stat.expenses, "text-danger", "💸")}
         {paymentCards.length === 0 ? (
-          <div className="text-string-muted text-sm">{t.empty.recurringMonthly}</div>
+          <p className="empty-state empty-panel">{t.empty.recurringMonthly}</p>
         ) : (
           <>
             {renderCategoryGroup("income")}

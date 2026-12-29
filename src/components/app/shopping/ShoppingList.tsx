@@ -430,7 +430,7 @@ export default function ShoppingList({ initialTab, initialItems, initialLists, i
           <div className="space-y-4" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabIndex={0}>
             {Object.keys(historyByMonth).length === 0 ? (
               <div className="bg-panel rounded-xl border border-border p-8 shadow-sm text-center">
-                <p className="text-string-muted text-sm">{t.empty.shoppingHistory}</p>
+                <p className="empty-state empty-panel">{t.empty.shoppingHistory}</p>
               </div>
             ) : (
               Object.entries(historyByMonth).sort(([a], [b]) => b.localeCompare(a)).map(([month, monthLists]) => (

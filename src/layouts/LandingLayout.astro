@@ -2,7 +2,6 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Header from "@/components/landing/Header.astro";
 import Footer from "@/components/landing/Footer.astro";
-import ClerkLocaleBridge from "@/components/ui/ClerkLocaleBridge.tsx";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { DEFAULT_LOCALE, getLocaleDict, LOCALES, resolveLocale } from "@/lib/i18n/locale.ts";
 import { SITE_LINKS } from "@/lib/links.ts";
@@ -61,7 +60,6 @@ const structuredData = {
     <meta property="og:locale" content={locale === "es" ? "es_MX" : "en_US"} />
     <meta property="og:locale:alternate" content={locale === "es" ? "en_US" : "es_MX"} />
   </Fragment>
-  <ClerkLocaleBridge client:load locale={locale} />
   <a class="skip-link" href="#main-content">{t.common.skipContent}</a>
   <Header />
   <main id="main-content" tabindex="-1" class="lg:pt-16"><slot /></main>

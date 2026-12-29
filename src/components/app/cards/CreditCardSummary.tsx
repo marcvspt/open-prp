@@ -120,7 +120,7 @@ export default function CreditCardSummary({
       <div className="space-y-4" aria-busy={loading}>
         {error && !payDialog && <p role="alert" className="text-sm text-danger-text">{error}</p>}
         {visibleCards.length === 0 ? (
-          <p className="text-string-muted text-sm">{t.empty.creditCards}</p>
+          <p className="empty-state empty-panel">{t.empty.creditCards}</p>
         ) : (
           visibleCards.map(card => {
             const debt = getCardDebt(card.id);

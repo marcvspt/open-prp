@@ -555,6 +555,8 @@ export const en: Locale = {
   },
 
   error: {
+    pageMissing: "Page not found",
+    pageMissingDetail: "Check the address or return home to find what you need.",
     unavailable: "We couldn’t load your account",
     unavailableDetail: "The service is currently unavailable. Please try again in a few minutes.",
     categoryExists: (name: string) => `A category named "${name}" already exists. Edit it to add more sections.`,

@@ -59,7 +59,7 @@ const defaultForm = {
     createLabel={t.cta.newPaymentMethod}
     createModule="payment-methods"
   />
-  <DataTable ariaLabel={t.page.paymentMethods}
+  <DataTable rowCount={items.length} ariaLabel={t.page.paymentMethods}
     columns={[
       t.table.name,
       t.table.type,

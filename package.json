@@ -1,21 +1,23 @@
 {
   "name": "open-prp",
-  "type": "module",
-  "version": "1.18.5",
+  "version": "1.18.1",
+  "description": "Aplicación de finanzas personales y organización diaria.",
   "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "check": "astro check",
     "preview": "astro preview",
-    "test": "node --import ./tests/register-alias.mjs --test \"tests/**/*.test.ts\"",
-    "test:site": "node --test tests/site.test.mjs",
-    "astro": "astro",
+    "check": "astro check",
+    "test": "node --import ./tests/helpers/register-aliases.mjs --test \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:site": "node --test \"tests/site/**/*.test.mjs\"",
     "db:seed:dev": "node --env-file=.env.development db/seed.js",
-    "db:seed:prod": "node --env-file=.env.production db/seed.js"
+    "db:seed:prod": "node --env-file=.env.production db/seed.js",
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/netlify": "8.3.0",

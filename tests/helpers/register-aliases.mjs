@@ -1,6 +1,6 @@
 import { registerHooks } from "node:module";
 
-const sourceRoot = new URL("../src/", import.meta.url);
+const sourceRoot = new URL("../../src/", import.meta.url);
 
 registerHooks({
   resolve(specifier, context, nextResolve) {

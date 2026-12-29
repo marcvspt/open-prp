@@ -556,6 +556,8 @@ export const es = {
   },
 
   error: {
+    pageMissing: "Página no encontrada",
+    pageMissingDetail: "Revisa la dirección o vuelve al inicio para encontrar lo que buscas.",
     unavailable: "No pudimos cargar tu cuenta",
     unavailableDetail: "El servicio no está disponible en este momento. Vuelve a intentarlo en unos minutos.",
     categoryExists: (name: string) => `Ya existe una categoría "${name}". Edítala para agregar más secciones.`,

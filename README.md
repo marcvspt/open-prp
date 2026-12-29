@@ -1,5 +1,7 @@
 # Open PRP
 
+[English](README.en.md) · [Licencia GPL-3.0-only](LICENSE)
+
 **Personal Resource Planning** — tu app de finanzas personales y organización diaria, en un solo lugar.
 
 Gestiona tus ingresos y gastos, tarjetas de crédito, pagos recurrentes, compras a plazos, lista de compras, despensa, tareas, notas y eventos desde cualquier dispositivo.
@@ -46,7 +48,9 @@ La guía de arquitectura y desarrollo está integrada en la [documentación téc
 ### Requisitos de desarrollo
 
 - Node.js **24 o superior**.
-- `pnpm` disponible en el entorno.
+- pnpm **12.30.1**, fijado en `packageManager` de [package.json](package.json) para ambos workflows.
+
+Desde la raíz, instala con `pnpm install --frozen-lockfile`, configura las [variables de entorno](#variables-de-entorno) y usa `pnpm run dev`. Consulta [Pruebas](#pruebas) antes de compilar.
 
 Los comandos de instalación, desarrollo y build los ejecuta el usuario; el agente indica qué comando debe ejecutar y revisa la salida que comparta.
 
@@ -59,6 +63,10 @@ La portada incluye un resumen mensual de ejemplo renderizado en Astro con datos 
 En la aplicación, «Ver datos» abre una tabla de actividad diaria, gastos por categoría o importes por método de pago según la gráfica y la moneda seleccionadas. Los gráficos circulares incluyen una lista. La portada y la aplicación ofrecen un enlace para saltar al contenido con el teclado y respetan la preferencia de movimiento reducido.
 
 El sitemap incluye las dos landings prerenderizadas, `/es` y `/en`. Cada una publica un título, una descripción y metadatos Open Graph localizados, así como su canónica y enlaces `hreflang` a ambas versiones. La app y el login declaran `noindex`. Al añadir contenido público revisa el filtro del sitemap en `astro.config.mjs`.
+
+Las rutas inexistentes muestran una página propia de Open PRP con HTTP 404, `noindex` y un enlace al inicio en el idioma de la ruta.
+
+En móvil, el selector abrevia el mes y conserva los nombres completos en la lista. El historial de tarjetas muestra cada registro con sus etiquetas. Al cambiar filtros, las tablas mantienen visibles los resultados anteriores y bloquean sus acciones durante la carga.
 
 Actualmente no hay feed RSS ni integración `@astrojs/rss`.
 
@@ -95,6 +103,7 @@ Actualmente no hay feed RSS ni integración `@astrojs/rss`.
 15. [Accesibilidad](#accesibilidad)
 16. [Variables de entorno](#variables-de-entorno)
 17. [Pruebas](#pruebas)
+    - [Validaciones pendientes](#validaciones-pendientes)
 18. [Despliegue](#despliegue)
 
 ## Arquitectura
@@ -114,7 +123,12 @@ cliente (navegador) → Astro SSR → API Routes → Repositorios → Turso (lib
 ### Estructura del proyecto
 
 ```
+db/                       → seed.js y esquemas iniciales en schemas/
+public/                   → Archivos con URL estable
+tests/                    → unit/, integration/, helpers/ y site/
 src/
+  assets/                 → Originales optimizables
+  styles/global.css       → Estilos globales
   pages/
     [locale]/index.astro  → Landing pública (prerenderizada)
     [locale]/app/*.astro  → Páginas de la app (SSR, protegidas)
@@ -150,7 +164,7 @@ src/
       form-fields.ts      → Helpers de campos de formulario (parametrizados con `t`)
       filter-fields.ts    → Constantes de filtros (textos parametrizados con `t`)
       general-fields.ts   → Constantes de botones/CTAs (textos parametrizados con `t`)
-    dashboard/            → load.ts (SSR) + api.ts (cliente)
+    dashboard/            → load.ts (SSR) + cálculos del Dashboard
     ui/                   → Cliente HTTP, theme, sidebar y hooks
   middleware.ts           → Clerk + locale por ruta
 ```
@@ -215,7 +229,7 @@ Páginas públicas: `/es`, `/en`, `/es/app/login` y `/en/app/login`; `/` redirig
 
 ### Localización de componentes de Clerk
 
-Los componentes de Clerk (UserButton, SignIn/SignUp) se localizan por idioma con `@clerk/localizations`. El mapeo locale → recurso vive en `getClerkLocalization(locale)` (`src/lib/i18n/clerk-localizations.ts`): `es` → `esES`, `en` → `enUS` (default `esES`). La integración `clerk()` en `astro.config.mjs` recibe `localization: getClerkLocalization(DEFAULT_LOCALE)` como valor por defecto (solo afecta a componentes embebidos, no al Account Portal) y `prefetchUI: true`, independiente del `prefetch: false` de navegación Astro. `ClerkLocaleBridge` (`src/components/ui/ClerkLocaleBridge.tsx`, isla `client:load` en `AppLayout` y `LandingLayout`) ajusta la localización al locale de la página con `updateClerkOptions({ localization })` desde `@clerk/astro/client`.
+Los componentes de Clerk (UserButton, SignIn/SignUp) se localizan por idioma con `@clerk/localizations`. El mapeo locale → recurso vive en `getClerkLocalization(locale)` (`src/lib/i18n/clerk-localizations.ts`): `es` → `esES`, `en` → `enUS` (default `esES`). La integración `clerk()` en `astro.config.mjs` recibe `localization: getClerkLocalization(DEFAULT_LOCALE)` como valor por defecto (solo afecta a componentes embebidos, no al Account Portal) y `prefetchUI: true`, independiente del `prefetch: false` de navegación Astro. `ClerkLocaleBridge` (`src/components/ui/ClerkLocaleBridge.tsx`, isla `client:load` en `AppLayout` y `login.astro`) ajusta la localización al locale de la página con `updateClerkOptions({ localization })` desde `@clerk/astro/client`.
 
 ## Base de datos
 
@@ -232,7 +246,7 @@ getDb() → cliente singleton @libsql/client/web
 
 ### Schema (`db/schemas/`)
 
-14 archivos modulares con prefijo numérico, idempotentes (`CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`). Representan el estado final para deploys nuevos.
+Los 14 archivos numerados definen el esquema inicial. **Todos eliminan tablas con `DROP TABLE IF EXISTS` antes de crearlas.** El archivo 06 también elimina tablas antiguas de inventario y despensa.
 
 | # | Archivo | Tablas |
 |---|---|---|
@@ -241,8 +255,8 @@ getDb() → cliente singleton @libsql/client/web
 | 03 | `03-categories.sql` | `categories` |
 | 04 | `04-installments.sql` | `installments` |
 | 05 | `05-transactions.sql` | `transactions` |
-| 06 | `06-pantry.sql` | `pantry` |
-| 07 | `07-notes.sql` | `notes`, `note_tags`, `note_tag_links` |
+| 06 | `06-pantry.sql` | `pantry_items` |
+| 07 | `07-notes.sql` | `notes`, `note_tags`, `notes_tags` |
 | 08 | `08-events.sql` | `events` |
 | 09 | `09-recurring-payments.sql` | `recurring_payments`, `recurring_payment_monthly` |
 | 10 | `10-cashback.sql` | `cashback` |
@@ -255,15 +269,17 @@ getDb() → cliente singleton @libsql/client/web
 
 ### Seed (`db/seed.js`)
 
+**Solo para inicializar una base vacía o desechable.** La semilla puede borrar datos. Para migraciones o validaciones usa procedimientos independientes. `db/seed.js` resuelve `schemas/` desde `__dirname` en ESM y ejecuta los `.sql` en orden lexicográfico (01–14). Registra los errores de cada sentencia y continúa sin una transacción global, por lo que puede dejar la base a medio inicializar.
+
 La categoría general «Salud» (`health`, 🏥) está disponible en Despensa, Transacciones, Eventos y Plazos.
 
-ESM, se ejecuta con la última versión de Node. Inserta 3 métodos de pago globales (payroll, transfer, cash) y 31 categorías predefinidas en 6 secciones (pantry, tasks, transactions, installments, recurring-payments, events). La categoría general «Ropa» (`clothing`) está disponible en Transacciones y Plazos. «Mascotas» (`pets`, 🐾) está disponible en Despensa, Transacciones, Plazos y Pagos recurrentes. «Condimentos» (`seasonings`, 🧂) está disponible únicamente en Despensa.
+Después inserta 3 métodos de pago globales (payroll, transfer, cash) y 31 categorías predefinidas en 6 secciones (pantry, tasks, transactions, installments, recurring-payments, events). La categoría general «Ropa» (`clothing`) está disponible en Transacciones y Plazos. «Mascotas» (`pets`, 🐾) está disponible en Despensa, Transacciones, Plazos y Pagos recurrentes. «Condimentos» (`seasonings`, 🧂) está disponible únicamente en Despensa.
 
 «Regalos» está disponible en Transacciones y Plazos. «Préstamo» aparece en ambas secciones y en Pagos recurrentes. «Higiene» está disponible en Despensa y Transacciones. Transacciones, Plazos y Despensa permiten filtrar por «Sin categoría» (`category_id=uncategorized`).
 
 ```sh
-pnpm db:seed:dev    # usa .env.development
-pnpm db:seed:prod   # usa .env.production
+pnpm run db:seed:dev    # desarrollo, .env.development
+pnpm run db:seed:prod   # producción, .env.production
 ```
 
 ## API REST
@@ -545,7 +561,9 @@ Si hay más de diez movimientos, cada pastel muestra los nueve mayores y una úl
 
 ## Variables de entorno
 
-Declaradas con el schema `envField` de Astro en `astro.config.mjs` (`env.schema`). El cliente Turso y el middleware importan sus secretos desde `astro:env/server`; no acceden a ellos con `import.meta.env`. Las variables secretas se resuelven y validan al usarlas en servidor; las públicas se validan durante el build. Mantenerlas configuradas en el entorno local y en Netlify.
+Usa [`.env.example`](.env.example) como plantilla para `.env.development`. Git ignora `.env*` salvo el ejemplo de la raíz. Sustituye los valores ficticios y vacíos solo en privado. Configura Netlify por separado.
+
+`astro.config.mjs` valida la clave pública al compilar. El middleware omite la carga dinámica del módulo que importa `astro:env/server` durante el prerenderizado de portadas y robots. CI solo proporciona la clave pública ficticia. Para SSR configura los tres secretos obligatorios. La semilla lee únicamente `TURSO_DB_URL` y `TURSO_DB_TOKEN` mediante `process.env`. Comprueba el destino efectivo antes de inicializar una base, porque las variables ya exportadas prevalecen sobre `--env-file`.
 
 | Variable | Contexto | Acceso | Descripción |
 |---|---|---|---|
@@ -560,15 +578,23 @@ Declaradas con el schema `envField` de Astro en `astro.config.mjs` (`env.schema`
 
 ## Pruebas
 
-Ejecuta `pnpm test` desde la raíz del proyecto con Node.js 24 o superior. Las pruebas de `tests/` cubren calendarios, balances por moneda y persistencia de pagos en una base libSQL en memoria. Se ejecutan sin levantar Astro ni configurar Clerk o Turso.
+Desde la raíz, ejecuta `pnpm run test` antes del build. `node:test` carga `tests/helpers/register-aliases.mjs` para resolver `@/`. `tests/unit/` cubre lógica aislada y `tests/integration/` comprueba moneda, límites de escritura y persistencia en libSQL `:memory:` con cuentas ficticias. Estas pruebas funcionan sin red, credenciales ni `dist/`.
 
-Después de `pnpm build`, ejecuta `pnpm run test:site` para revisar en `dist/` el idioma, el encabezado principal, el enlace de salto, las URL canónicas y alternativas y las imágenes sociales de ambas portadas. También comprueba que `robots.txt` anuncie el sitemap y que este solo incluya las dos portadas.
+Después de `pnpm run build`, ejecuta `pnpm run test:site` (`tests/site/`) para revisar en `dist/` el idioma, el encabezado principal, el enlace de salto, las URL canónicas y alternativas y las imágenes sociales de ambas portadas. También comprueba que `robots.txt` anuncie el sitemap y que este solo incluya las dos portadas. Valida además los destinos de las anclas, los identificadores únicos, los datos estructurados y el texto alternativo y las dimensiones de las imágenes sociales.
 
-En cada push y pull request, [Integridad del sitio](.github/workflows/ci.yml) instala con el lockfile congelado, ejecuta las pruebas, compila con una clave pública ficticia de Clerk y revisa el sitio generado. `pnpm check` queda fuera de CI hasta validar `astro check` con TypeScript 7. [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, Bearer y TruffleHog. La búsqueda de secretos omite la verificación en línea.
+En cada push y pull request, [Integridad del sitio](.github/workflows/ci.yml) instala con el lockfile congelado, ejecuta las pruebas, compila con una clave pública ficticia de Clerk y revisa el sitio generado. `pnpm run check` queda fuera de CI hasta validar `astro check` con TypeScript 7. [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, Bearer y TruffleHog. La búsqueda de secretos omite la verificación en línea.
+
+### Validaciones pendientes
+
+- [ ] Evaluar el traslado de `@types/react` y `@types/react-dom` de `dependencies` a `devDependencies` junto con la actualización del lockfile y la instalación por el propietario.
+- [ ] Auditar las portadas en español e inglés con Lighthouse y axe en móvil y escritorio. Revisar el contraste, las etiquetas accesibles y el rendimiento.
+- [ ] Iniciar sesión con una cuenta de prueba y comprobar que el Dashboard carga y permite cambiar de mes sin errores.
+- [ ] Usar registros ficticios para crear, consultar, editar y eliminar datos desde la app. Comprobar que los cambios persisten al recargar y que cancelar un modal conserva los datos.
+- [ ] Ejecutar `pnpm run check` cuando `astro check` sea compatible con TypeScript 7 y revisar los diagnósticos antes de incorporarlo a CI.
 
 ## Despliegue
 
-- Build: `pnpm build` → `dist/`.
+- Build: `pnpm run build` → `dist/`.
 - Adapter: `@astrojs/netlify` (serverless functions).
 - `@libsql/client/web` compatible con Netlify Functions.
 - Site: `https://oprp.marcvspt.tech`.

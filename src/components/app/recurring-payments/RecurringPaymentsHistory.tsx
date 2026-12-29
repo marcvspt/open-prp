@@ -3,7 +3,7 @@ import { fetchList, apiErrorMessage, isAbortError } from "@/lib/ui/api-client.ts
 import { monthLabel } from "@/lib/date.ts";
 import { displayCategoryName } from "@/lib/i18n/category-labels.ts";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider.tsx";
-import LoadingSpinner from "@/components/app/ui/LoadingSpinner.tsx";
+import ResultsPanel from "@/components/app/ui/ResultsPanel.tsx";
 import { getLocaleDict } from "@/lib/i18n/locale.ts";
 import type { LocaleCode } from "@/lib/i18n/locale.ts";
 import type { RecurringPaymentMonthlyWithCurrency } from "@/lib/types/recurring-payment.ts";
@@ -58,12 +58,7 @@ export default function RecurringPaymentsHistory({ initialData, categories, loca
       <div className="bg-panel rounded-xl border border-border p-4 shadow-sm">
         <h2 className="text-base font-semibold text-string mb-3">{t.recurring.historyTitle}</h2>
         {error && <p role="alert" className="text-sm text-danger-text mb-3">{error}</p>}
-        {loading ? (
-          <LoadingSpinner label={t.common.loading} />
-        ) : items.length === 0 ? (
-          <p className="text-sm text-string-muted">{t.empty.history}</p>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border border-border bg-panel">
+        <ResultsPanel loading={loading} empty={!items.length} error={error} emptyMessage={t.empty.history}>
             <table role="table" aria-label={t.recurring.historyTitle} className="record-table w-full text-sm">
               <thead role="rowgroup">
                 <tr role="row" className="text-string-muted text-xs uppercase border-b border-border">
@@ -97,8 +92,7 @@ export default function RecurringPaymentsHistory({ initialData, categories, loca
                 })}
               </tbody>
             </table>
-          </div>
-        )}
+        </ResultsPanel>
       </div>
     </LocaleProvider>
   );

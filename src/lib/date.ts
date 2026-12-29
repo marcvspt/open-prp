@@ -125,6 +125,12 @@ export function formatDateTime(dateStr: string, locale = "es"): string {
   });
 }
 
+export function compactMonthLabel(month: string, locale = "es"): string {
+  const [year, number] = month.split("-").map(Number);
+  const short = new Date(year, number - 1, 1).toLocaleDateString(locale, { month: "short" });
+  return `${short} ${year}`;
+}
+
 export function monthLabel(month: string, locale = "es"): string {
   const [y, m] = month.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString(locale, { year: "numeric", month: "long" });

@@ -42,7 +42,7 @@ const defaultForm = { title: "", content: "", color: "", is_pinned: false };
   />
   {
     items.length === 0 ? (
-      <p class="text-center text-string-muted py-8">{t.empty.notes}</p>
+      <p class="empty-state empty-panel">{t.empty.notes}</p>
     ) : (
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {items.map((note) => {

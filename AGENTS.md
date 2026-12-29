@@ -11,11 +11,11 @@ Guía obligatoria para agentes que exploren o modifiquen este repositorio. Leer 
 ## Requisitos del entorno
 
 - **Node.js 24.0.0 o superior**, conforme a `engines.node` en `package.json`. Mantener este requisito sincronizado con el manifiesto.
-- **pnpm** es el gestor de paquetes del proyecto y debe estar instalado. Usarlo al indicar comandos de dependencias y scripts al usuario.
+- **pnpm 12.30.1** según `packageManager` de `package.json`. Ambos workflows toman la versión de ese campo. Conservar `allowBuilds` y las excepciones de Clerk en `pnpm-workspace.yaml`. Usar `pnpm run <nombre>` para scripts.
 
 ## Responsabilidades y comandos
 
-- **El usuario ejecuta todos los comandos con `pnpm`**: `pnpm install`, `pnpm add`, `pnpm update`, `pnpm remove`, `pnpm build`, `pnpm run ...`, `pnpm dev`, `pnpm preview`, `pnpm exec` y `pnpm dlx`, entre otros. El agente solo indica el comando exacto, para qué sirve y qué salida necesita recibir.
+- **El usuario ejecuta todos los comandos con `pnpm`**: `pnpm install`, `pnpm add`, `pnpm update`, `pnpm remove`, `pnpm run build`, `pnpm run ...`, `pnpm run dev`, `pnpm run preview`, `pnpm exec` y `pnpm dlx`, entre otros. El agente solo indica el comando exacto, para qué sirve y qué salida necesita recibir.
 - El agente tampoco ejecuta instalaciones, builds, servidores, scripts de proyecto, seeds, migraciones ni despliegues mediante comandos equivalentes de Node, Astro, npm, npx, yarn u otras herramientas. No sustituir `pnpm` por otra herramienta para eludir esta regla. Node se gestiona con fnm y puede no estar en el PATH del shell.
 - El agente puede explorar archivos, buscar referencias, revisar diffs y editar código/documentación. Debe comunicar qué verificó por inspección y qué queda pendiente de ejecución por el usuario.
 - Las pruebas de guardar, editar o eliminar desde modales CRUD las realiza el usuario y comparte el resultado.
@@ -47,6 +47,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 
 ## Estructura e imports
 
+- Mantener `src/assets/` para originales optimizables, `public/` para URLs estables y `src/styles/global.css` para estilos globales. Conservar configuración, manifiesto y lockfile en la raíz.
 - Páginas: `src/pages/[locale]/index.astro` para landing; `src/pages/[locale]/app/*` para app; `src/pages/api/*` para API sin prefijo de idioma.
 - Layouts: `BaseLayout.astro` controla HTML, head, título, tema y ClientRouter; `AppLayout.astro` y `LandingLayout.astro` lo envuelven. Los layouts nuevos deben envolverlo y reenviar `title`.
 - Componentes: `src/components/landing/`, `src/components/app/` y UI compartida en `src/components/ui/`. UI propia de app en `src/components/app/ui/`.
@@ -61,6 +62,8 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Reutilizar componentes, utilidades y estilos compartidos; no duplicar funcionalidades entre secciones.
 
 ## SSR, datos y navegación
+
+- Mantener siempre una página 404 propia en `src/pages/404.astro`, con diseño de recibo, marca, tema claro y oscuro, textos es/en y enlace al inicio localizado. Conservar HTTP 404, `noindex` y la excepción del middleware para servirla sin sesión ni consultas a Turso.
 
 - **Priorizar Astro SSR en todo lo que sea posible y tenga sentido**: obtener datos y renderizar contenido en servidor cuando no requiera interacción en cliente. Usar islas React solo para el comportamiento dinámico necesario; no convertir una sección completa a React si puede conservar su contenido en Astro SSR.
 - Las páginas de app mantienen un shell síncrono y delegan queries a componentes `*Content.astro` por sección para permitir streaming del contenido.
@@ -100,7 +103,8 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - `requiresAppSession` compara rutas con y sin barra final. Si falla la resolución del usuario, detener la solicitud antes de renderizar la app (503) o ejecutar la API (500 JSON). El fallo de sincronización opcional del perfil no invalida un usuario ya resuelto.
 - Middleware Clerk resuelve el usuario y expone `userId`, `createdAt` y `user` en locals. Sin sesión, protege las rutas app excepto login y redirige al login localizado; las landings son públicas.
 - Sincronizar perfil desde Clerk solo si falta email o display_name; evitar una llamada remota en cada request.
-- Localización Clerk mediante `getClerkLocalization` y `ClerkLocaleBridge`. `UserButton` usa `/es/app/login` al cerrar sesión.
+- Localización Clerk mediante `getClerkLocalization` y `ClerkLocaleBridge` en `AppLayout` y `login.astro`. Mantener la portada sin esa isla. `UserButton` usa `/es/app/login` al cerrar sesión.
+- Mantener el contrato de `astro.config.mjs` en ambos README y en `.env.example`, única excepción de la raíz a `.env*`. Usar valores ficticios o vacíos en el ejemplo. La semilla consume `TURSO_DB_URL` y `TURSO_DB_TOKEN` desde `process.env`.
 - Variables declaradas con `envField` en Astro: `TURSO_DB_URL`, `TURSO_DB_TOKEN`, `CLERK_SECRET_KEY` (servidor/secretas) y `PUBLIC_CLERK_PUBLISHABLE_KEY` (cliente/pública). No exponer secretos al cliente ni incluirlos en logs o documentación.
 - Consumir secretos desde `astro:env/server` en el cliente Turso y middleware; no usar `import.meta.env` para ellos.
 - Toda operación de datos debe respetar el scope por `userId`; no confiar en IDs enviados por cliente para autorizar acceso.
@@ -121,7 +125,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - `gifts` corresponde a Transacciones y Plazos, `loan` también a Pagos recurrentes y `hygiene` a Despensa y Transacciones. La semilla omite `electronics`.
 - El pie de la landing destaca el nombre completo de la licencia y enlaza a `LICENSE` del repositorio mediante `SITE_LINKS.license`.
 
-- Esquema modular e idempotente en `db/schemas/*.sql`. Semilla existente en `db/seed.js`.
+- Los 14 esquemas iniciales de `db/schemas/` eliminan tablas antes de crearlas. `db/seed.js` los lee desde `__dirname` en orden lexicográfico, continúa tras errores de sentencia e inserta el catálogo global. Reservar `pnpm run db:seed:dev` (`.env.development`) y `pnpm run db:seed:prod` (`.env.production`) al propietario para inicializar bases vacías o desechables. Nunca usarlos para validar ni migrar datos.
 - Cada cambio de esquema actualiza el SQL final correspondiente en `db/schemas/` y entrega el SQL de migración de producción directamente en el chat para que el usuario lo ejecute, sin crear archivos de migración ni otros archivos separados para entregarlo.
 - Usar `getDb()` de `src/lib/server/db/client.ts`, `db.execute({ sql, args })` y binds `?`; args tipados `(string | number | boolean | null)[]`. Mantener `nextSeq` existente.
 - Cashback no tiene columna `updated_at`: tanto `insertRow` como `applyUpdate` deben recibir `withUpdatedAt: false` en su repositorio.
@@ -139,6 +143,9 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Plazos: `start_date` es la fecha de compra. En crédito, la primera cuota corresponde al primer corte que incluye esa fecha (compra el día de corte incluida); las siguientes corresponden a meses de corte consecutivos. El día de pago no desplaza el mes del estado de cuenta: corte/pago 7/7 implica pago el mes siguiente. Sin corte de crédito, la primera cuota corresponde al mes de compra. Compartir `installmentFirstMonth`, `installmentRemaining` e `isInstallmentInMonth` de `date.ts` entre Plazos, Tarjetas y Dashboard. La última cuota permanece visible durante su mes con `0/total`; desaparece al siguiente. Las lecturas calculan `remaining_months` al cierre del mes seleccionado (mes actual si no hay filtro) sin escribir en BD; es progreso del calendario, no confirmación de pagos. El campo almacenado no determina la vigencia. `cardStatementPeriod` excluye el corte anterior e incluye el actual, ajustando cortes 29–31 a meses cortos sin solapar periodos.
 
 ## UI, formularios y accesibilidad
+
+- `MonthSelector` abrevia el mes bajo `sm` y conserva el texto completo para lectores de pantalla y opciones. El balance y las listas de movimientos adaptan las columnas al ancho disponible. Usar `record-table` también en Historial de tarjetas.
+- Pasar a `DataTable` el `rowCount` de las filas renderizadas para distinguir un listado vacío. `ResultsPanel` anuncia la carga de tablas filtrables y mantiene las filas anteriores inertes mientras se actualizan. Evitar mostrar un estado vacío junto a un error.
 
 - En el resumen de recurrentes, `recurringCurrencyView` filtra las plantillas y los registros por la misma moneda para los conteos, saldos y tarjetas. Mostrar el mes ya cargado y bloquear las mutaciones si falla la actualización. Reintentar únicamente la lectura.
 - En Plazos, `remainingByCurrency` agrupa el restante por moneda y conserva los ceros del último mes. Mostrar el mes de los resultados cargados incluso si falla la siguiente consulta. En Tarjetas, usar `details` para desplegar el desglose del adeudo de un corte abierto en una sola moneda. Las notas con contenido se expanden sin editar.
@@ -207,8 +214,9 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 
 ## Entrega y validación
 
-- `pnpm test` ejecuta `tests/**/*.test.ts` con `node:test`. `tests/register-alias.mjs` resuelve `@/` durante las pruebas. Las pruebas de persistencia de tarjetas usan una base libSQL en memoria con cuentas ficticias y las de Dashboard cubren el balance por moneda.
-- En push y pull request, `.github/workflows/ci.yml` ejecuta pruebas, build con clave pública ficticia de Clerk y `pnpm run test:site`. Mantener `tests/site.test.mjs` separado de las pruebas unitarias porque lee las portadas, robots y sitemap de `dist/` después de compilar. No usar secretos de producción en CI. `pnpm check` ejecuta `astro check` y queda fuera de CI hasta validar su compatibilidad con TypeScript 7.
+- Desde la raíz, `pnpm run test` ejecuta `node:test` con `node:assert/strict` sin red, credenciales ni `dist/`. Usar `tests/unit/` para lógica aislada y `tests/integration/` para contratos entre capas y persistencia local. `tests/helpers/register-aliases.mjs` resuelve `@/` desde `../../src/` con `nextResolve`. Mantener el reemplazo del cliente limitado a la prueba de tarjetas con libSQL `:memory:` y cuentas ficticias.
+- Actualizar las pruebas al cambiar contratos o comportamiento y las guías al cambiar comandos o estructura. Cada prueba pertenece a un solo comando. Mantener los patrones entre comillas dobles y reservar `tests/site/` para el build reciente.
+- En push y pull request, `.github/workflows/ci.yml` ejecuta `pnpm install --frozen-lockfile`, `pnpm run test`, `pnpm run build` con clave pública ficticia de Clerk y `pnpm run test:site` para revisar las portadas, robots y sitemap en `dist/`. No usar secretos de producción en CI. `pnpm run check` ejecuta `astro check` y queda comentado en CI hasta validar su compatibilidad con TypeScript 7.
 - `.github/workflows/security.yml` ejecuta pnpm audit (umbral alto), Bearer y TruffleHog en push y pull request. Mantener el escaneo de secretos sin red ni verificación y mostrar solo detector, archivo y commit de cada hallazgo.
 - Revisar archivos afectados y diff, respetando cambios previos del usuario. No revertir modificaciones ajenas.
 - Explicar qué cambió y cualquier limitación real. Para validaciones de ejecución, dar al usuario el comando exacto y esperar su salida para corregir errores.

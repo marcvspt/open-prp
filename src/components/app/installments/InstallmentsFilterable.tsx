@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useFilteredData } from "@/lib/ui/useFilteredData.ts";
-import LoadingSpinner from "@/components/app/ui/LoadingSpinner.tsx";
+import ResultsPanel from "@/components/app/ui/ResultsPanel.tsx";
 import Select from "@/components/ui/Select.tsx";
 import MonthSelector from "@/components/app/ui/MonthSelector.tsx";
 import Pagination from "@/components/app/ui/Pagination.tsx";
@@ -102,12 +102,7 @@ export default function InstallmentsFilterable({ initialMonth, activeOnly: initi
           <button data-create="installments" className={FILTER_CTA_CLASS}>{t.cta.newInstallment}</button>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-panel">
-          {loading ? (
-            <LoadingSpinner label={t.common.loading} className="p-4 text-center" />
-          ) : items.length === 0 ? (
-            <div className="p-4 text-center text-string-muted text-sm">{t.empty.installments}</div>
-          ) : (
+        <ResultsPanel loading={loading} empty={!items.length} error={error} emptyMessage={t.empty.installments}>
             <table role="table" className="record-table w-full text-sm" aria-label={t.page.installments}>
               <thead role="rowgroup">
                 <tr role="row" className="text-xs uppercase text-string-muted border-b border-border">
@@ -146,8 +141,7 @@ export default function InstallmentsFilterable({ initialMonth, activeOnly: initi
                 })}
               </tbody>
             </table>
-          )}
-        </div>
+        </ResultsPanel>
         <Pagination page={pageData.page} total={pageData.total} pageSize={pageData.pageSize} loading={loading} onPageChange={page => setFilter("page", String(page))} locale={locale} />
       </div>
     </LocaleProvider>

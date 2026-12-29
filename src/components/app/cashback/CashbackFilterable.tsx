@@ -1,5 +1,5 @@
 import { useFilteredData } from "@/lib/ui/useFilteredData.ts";
-import LoadingSpinner from "@/components/app/ui/LoadingSpinner.tsx";
+import ResultsPanel from "@/components/app/ui/ResultsPanel.tsx";
 import Select from "@/components/ui/Select.tsx";
 import MonthSelector from "@/components/app/ui/MonthSelector.tsx";
 import type { Cashback } from "@/lib/types/cashback.ts";
@@ -66,12 +66,7 @@ export default function CashbackFilterable({ initialMonth, cards, initialData, c
           <button data-create="cashback" className={FILTER_CTA_CLASS}>{t.cta.newCashback}</button>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-panel">
-          {loading ? (
-            <LoadingSpinner label={t.common.loading} className="p-4 text-center" />
-          ) : items.length === 0 ? (
-            <div className="p-4 text-center text-string-muted text-sm">{t.empty.cashback}</div>
-          ) : (
+        <ResultsPanel loading={loading} empty={!items.length} error={error} emptyMessage={t.empty.cashback}>
             <table role="table" className="record-table w-full text-sm" aria-label={t.page.cashback}>
               <thead role="rowgroup">
                 <tr role="row" className="text-xs uppercase text-string-muted border-b border-border">
@@ -100,8 +95,7 @@ export default function CashbackFilterable({ initialMonth, cards, initialData, c
                 })}
               </tbody>
             </table>
-          )}
-        </div>
+        </ResultsPanel>
       </div>
     </LocaleProvider>
   );

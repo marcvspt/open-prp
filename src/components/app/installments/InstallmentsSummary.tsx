@@ -74,22 +74,22 @@ export default function InstallmentsSummary({ initialData, initialMonth, created
             </dt>
             {totals.length === 0 && <dd className="text-2xl font-bold">—</dd>}
             {totals.map(([currency, amount]) => (
-              <dd key={currency} className="mt-1 wrap-anywhere text-2xl font-bold tracking-tight text-danger-text">
+              <dd key={currency} className="mt-1 wrap-anywhere text-2xl font-bold tracking-tight text-danger">
                 {formatAmount(-amount, locale, currency)}
               </dd>
             ))}
           </div>
           <div className="border-e border-border p-4">
             <dt className="text-sm text-string-muted">{t.stat.activeInstallments}</dt>
-            <dd className="mt-1 text-xl font-semibold">{installments.length}</dd>
+            <dd className="mt-1 text-xl font-semibold text-primary">{installments.length}</dd>
           </div>
           <div className="p-4">
             <dt className="text-sm text-string-muted">{t.stat.totalFees}</dt>
-            <dd className="mt-1 text-xl font-semibold">{totalFees}</dd>
+            <dd className="mt-1 text-xl font-semibold text-warning">{totalFees}</dd>
           </div>
         </dl>
         {installments.length === 0 ? (
-          <p className="text-string-muted text-sm">{t.empty.activeInstallments}</p>
+          <p className="empty-state empty-panel">{t.empty.activeInstallments}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {installments.map(i => {
@@ -108,13 +108,13 @@ export default function InstallmentsSummary({ initialData, initialMonth, created
                   <p className="text-xs text-string-muted mb-3">{card?.name ?? (pm ? displayPaymentMethodName(pm, t) : t.field.noCard)}</p>
                   <dl className="space-y-2 border-t border-border pt-3 text-sm tabular-nums">
                     {[
-                      { label: t.stat.total, amount: totalAmount },
-                      { label: t.stat.fee, amount: Number(i.monthly_amount) },
-                      { label: t.stat.remaining, amount: remainingAmount },
-                    ].map(({ label, amount }) => (
+                      { label: t.stat.total, amount: totalAmount, color: "text-string" },
+                      { label: t.stat.fee, amount: Number(i.monthly_amount), color: "text-danger" },
+                      { label: t.stat.remaining, amount: remainingAmount, color: "text-warning" },
+                    ].map(({ label, amount, color }) => (
                       <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-2">
                         <dt className="text-string-muted">{label}</dt>
-                        <dd className="font-semibold">{formatAmount(-amount, locale, i.currency)}</dd>
+                        <dd className={`font-semibold ${color}`}>{formatAmount(-amount, locale, i.currency)}</dd>
                       </div>
                     ))}
                   </dl>

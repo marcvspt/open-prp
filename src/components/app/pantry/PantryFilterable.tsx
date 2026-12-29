@@ -1,5 +1,5 @@
 import { useFilteredData } from "@/lib/ui/useFilteredData.ts";
-import LoadingSpinner from "@/components/app/ui/LoadingSpinner.tsx";
+import ResultsPanel from "@/components/app/ui/ResultsPanel.tsx";
 import Select from "@/components/ui/Select.tsx";
 import type { PantryItem } from "@/lib/types/pantry.ts";
 import { FILTER_WRAP_CLASS, FILTER_INPUT_CLASS, FILTER_LIMPIAR_CLASS, FILTER_GRID_CLASS, FILTER_CTA_CLASS, BTN_CLEAR, categoryFilterOptions, FILTER_SEARCH_PANTRY, FILTER_LABEL_CATEGORY } from "@/lib/i18n/filter-fields.ts";
@@ -54,12 +54,7 @@ export default function PantryFilterable({ categories, initialData, locale = "es
           <button data-create="pantry" className={FILTER_CTA_CLASS}>{t.cta.newProduct}</button>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-panel">
-          {loading ? (
-            <LoadingSpinner label={t.common.loading} className="p-4 text-center" />
-          ) : items.length === 0 ? (
-            <div className="p-4 text-center text-string-muted text-sm">{t.empty.pantry}</div>
-          ) : (
+        <ResultsPanel loading={loading} empty={!items.length} error={error} emptyMessage={t.empty.pantry}>
             <table role="table" className="record-table w-full text-sm" aria-label={t.page.pantry}>
               <thead role="rowgroup">
                 <tr role="row" className="text-xs uppercase text-string-muted border-b border-border">
@@ -88,8 +83,7 @@ export default function PantryFilterable({ categories, initialData, locale = "es
                 })}
               </tbody>
             </table>
-          )}
-        </div>
+        </ResultsPanel>
       </div>
     </LocaleProvider>
   );
