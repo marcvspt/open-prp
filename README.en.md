@@ -60,6 +60,10 @@ In the app, “View data” opens a table of daily activity, category expenses o
 
 The sitemap includes the two prerendered landing pages, `/es` and `/en`. Each publishes a localized title, description and Open Graph metadata, its own canonical URL, and `hreflang` links to both versions. The app and sign-in page declare `noindex`. Review the sitemap filter in `astro.config.mjs` when adding public content.
 
+Missing routes display a custom Open PRP page with HTTP 404, `noindex`, and a link back to the home page in the route's language.
+
+On mobile, the month selector uses a short label and keeps full names in the list. Card history displays each record with its field labels. While filters update, tables keep previous results visible and disable their actions.
+
 There is currently no RSS feed or `@astrojs/rss` integration.
 
 ## Stack
@@ -95,6 +99,7 @@ There is currently no RSS feed or `@astrojs/rss` integration.
 15. [Accessibility](#accessibility)
 16. [Environment variables](#environment-variables)
 17. [Tests](#tests)
+    - [Pending checks](#pending-checks)
 18. [Deployment](#deployment)
 
 ## Architecture
@@ -215,7 +220,7 @@ Public pages: `/es`, `/en`, `/es/app/login` and `/en/app/login`; `/` redirects t
 
 ### Localizing Clerk components
 
-Clerk components (UserButton, SignIn/SignUp) are localized per language with `@clerk/localizations`. The locale → resource mapping lives in `getClerkLocalization(locale)` (`src/lib/i18n/clerk-localizations.ts`): `es` → `esES`, `en` → `enUS` (default `esES`). The `clerk()` integration in `astro.config.mjs` receives `localization: getClerkLocalization(DEFAULT_LOCALE)` as its default value (only affects embedded components, not the Account Portal) and `prefetchUI: true`, independent of Astro navigation's `prefetch: false`. `ClerkLocaleBridge` (`src/components/ui/ClerkLocaleBridge.tsx`, a `client:load` island in `AppLayout` and `LandingLayout`) adjusts the localization to the page locale with `updateClerkOptions({ localization })` from `@clerk/astro/client`.
+Clerk components (UserButton, SignIn/SignUp) are localized per language with `@clerk/localizations`. The locale → resource mapping lives in `getClerkLocalization(locale)` (`src/lib/i18n/clerk-localizations.ts`): `es` → `esES`, `en` → `enUS` (default `esES`). The `clerk()` integration in `astro.config.mjs` receives `localization: getClerkLocalization(DEFAULT_LOCALE)` as its default value (only affects embedded components, not the Account Portal) and `prefetchUI: true`, independent of Astro navigation's `prefetch: false`. `ClerkLocaleBridge` (`src/components/ui/ClerkLocaleBridge.tsx`, a `client:load` island in `AppLayout` and `login.astro`) adjusts the localization to the page locale with `updateClerkOptions({ localization })` from `@clerk/astro/client`.
 
 ## Database
 
@@ -563,9 +568,16 @@ Declared with Astro's `envField` schema in `astro.config.mjs` (`env.schema`). Th
 
 Run `pnpm test` from the project root with Node.js 24 or later. The tests in `tests/` cover schedules, balances by currency and payment persistence in an in-memory libSQL database. They run without starting Astro or configuring Clerk or Turso.
 
-After `pnpm build`, run `pnpm run test:site` to check the language, main heading, skip link, canonical and alternate URLs, and social images of both landing pages in `dist/`. It also checks that `robots.txt` points to the sitemap and that the sitemap lists only those two pages.
+After `pnpm build`, run `pnpm run test:site` to check the language, main heading, skip link, canonical and alternate URLs, and social images of both landing pages in `dist/`. It also checks that `robots.txt` points to the sitemap and that the sitemap lists only those two pages. It also checks anchor targets, unique IDs, structured data, and social image alt text and dimensions.
 
 On every push and pull request, [Site integrity](.github/workflows/ci.yml) installs dependencies with a frozen lockfile, runs the tests, builds with a dummy Clerk publishable key, and checks the generated site. CI skips `pnpm check` until `astro check` has been validated with TypeScript 7. [Security](.github/workflows/security.yml) runs `pnpm audit --audit-level high`, Bearer, and TruffleHog. Secret scanning skips online verification.
+
+### Pending checks
+
+- [ ] Audit the Spanish and English landing pages with Lighthouse and axe on mobile and desktop. Review contrast, accessible labels, and performance.
+- [ ] Sign in with a test account and verify that the Dashboard loads and switches months without errors.
+- [ ] Create, view, edit, and delete sample records in the app. Verify that changes persist after a reload and that canceling a modal leaves the data unchanged.
+- [ ] Run `pnpm check` once `astro check` supports TypeScript 7 and review the diagnostics before adding it to CI.
 
 ## Deployment
 

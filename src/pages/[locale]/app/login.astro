@@ -5,6 +5,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { SignInButton, SignUpButton } from "@clerk/astro/components";
 import Preferences from "@/components/ui/Preferences.astro";
 import BrandLogo from "@/components/ui/BrandLogo.astro";
+import ClerkLocaleBridge from "@/components/ui/ClerkLocaleBridge.tsx";
 import { BTN_LOGIN, BTN_SIGNUP } from "@/lib/i18n/general-fields.ts";
 import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
 import { SITE_DATA } from "@/lib/site.ts";
@@ -20,6 +21,7 @@ if (userId) return Astro.redirect(dashboardUrl);
 
 <BaseLayout title={`${t.common.login}`}>
   <meta slot="head" name="robots" content="noindex" />
+  <ClerkLocaleBridge client:load locale={locale} />
   <main class="flex items-center justify-center min-h-dvh bg-surface px-4 py-8">
     <div class="w-full max-w-xs text-center space-y-4">
       <h1 class="flex justify-center"><BrandLogo class="h-10" /></h1>

@@ -5,19 +5,20 @@ type Column = string | { label: string; align?: "left" | "right" | "center" };
 
 export interface Props {
   columns: Column[];
+  rowCount: number;
   emptyMessage?: string;
   ariaLabel: string;
 }
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = getLocaleDict(locale);
-const { columns, emptyMessage = t.empty.data, ariaLabel } = Astro.props;
-const colCount = columns.length;
+const { columns, rowCount, emptyMessage = t.empty.data, ariaLabel } = Astro.props;
 
 const alignMap: Record<string, string> = { left: "text-left", right: "text-right", center: "text-center" };
 ---
 
 <div class="overflow-x-auto rounded-xl border border-border bg-panel">
+  {rowCount === 0 ? <p class="empty-state">{emptyMessage}</p> : (
   <table role="table" aria-label={ariaLabel} class="record-table w-full divide-y divide-border text-sm">
     <thead role="rowgroup" class="bg-surface-alt">
       <tr role="row">
@@ -29,11 +30,8 @@ const alignMap: Record<string, string> = { left: "text-left", right: "text-right
       </tr>
     </thead>
     <tbody role="rowgroup" class="divide-y divide-border-light">
-      {Astro.slots.has("default") ? (
-        <slot />
-      ) : (
-        <tr role="row"><td role="cell" colspan={colCount} class="px-4 py-8 text-center text-string-muted">{emptyMessage}</td></tr>
-      )}
+      <slot />
     </tbody>
   </table>
+  )}
 </div>

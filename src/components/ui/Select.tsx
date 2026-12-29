@@ -6,6 +6,7 @@ import { useLocaleDict } from "@/lib/i18n/LocaleProvider.tsx";
 import { getDropdownPosition } from "@/lib/ui/dropdown-position.ts";
 
 export interface SelectOption {
+  compactLabel?: string;
   value: string;
   label: string;
   icon?: React.ReactNode;
@@ -180,7 +181,14 @@ export default function Select({ triggerId, value, onChange, options, placeholde
           bg-panel`}
       >
         {selected?.icon && <span aria-hidden="true" className="w-4 h-4 shrink-0">{selected.icon}</span>}
-        <span className="min-w-0 flex-1 wrap-anywhere text-left">{display}</span>
+        <span className="min-w-0 flex-1 wrap-anywhere text-left">
+          {selected?.compactLabel ? (
+            <>
+              <span className="sm:hidden" aria-hidden="true">{selected.compactLabel}</span>
+              <span className="max-sm:sr-only">{display}</span>
+            </>
+          ) : display}
+        </span>
         <ChevronIcon aria-hidden="true" className={`w-4 h-4 text-string-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {fitWidest && (

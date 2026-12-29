@@ -138,7 +138,7 @@ const defaultForm = {
           >{t.cta.newRecurring}</button
         >
       </div>
-      <DataTable
+      <DataTable rowCount={items.length}
         columns={[
           t.table.description,
           { label: t.table.amount, align: "right" },

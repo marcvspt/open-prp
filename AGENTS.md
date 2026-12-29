@@ -62,6 +62,8 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 
 ## SSR, datos y navegación
 
+- Mantener siempre una página 404 propia en `src/pages/404.astro`, con diseño de recibo, marca, tema claro y oscuro, textos es/en y enlace al inicio localizado. Conservar HTTP 404, `noindex` y la excepción del middleware para servirla sin sesión ni consultas a Turso.
+
 - **Priorizar Astro SSR en todo lo que sea posible y tenga sentido**: obtener datos y renderizar contenido en servidor cuando no requiera interacción en cliente. Usar islas React solo para el comportamiento dinámico necesario; no convertir una sección completa a React si puede conservar su contenido en Astro SSR.
 - Las páginas de app mantienen un shell síncrono y delegan queries a componentes `*Content.astro` por sección para permitir streaming del contenido.
 - Ejecutar queries independientes con `Promise.all`; no acumular round-trips de Turso en serie. Leer `Astro.locals.user` para datos del usuario ya consultados por middleware.
@@ -100,7 +102,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - `requiresAppSession` compara rutas con y sin barra final. Si falla la resolución del usuario, detener la solicitud antes de renderizar la app (503) o ejecutar la API (500 JSON). El fallo de sincronización opcional del perfil no invalida un usuario ya resuelto.
 - Middleware Clerk resuelve el usuario y expone `userId`, `createdAt` y `user` en locals. Sin sesión, protege las rutas app excepto login y redirige al login localizado; las landings son públicas.
 - Sincronizar perfil desde Clerk solo si falta email o display_name; evitar una llamada remota en cada request.
-- Localización Clerk mediante `getClerkLocalization` y `ClerkLocaleBridge`. `UserButton` usa `/es/app/login` al cerrar sesión.
+- Localización Clerk mediante `getClerkLocalization` y `ClerkLocaleBridge` en `AppLayout` y `login.astro`. Mantener la portada sin esa isla. `UserButton` usa `/es/app/login` al cerrar sesión.
 - Variables declaradas con `envField` en Astro: `TURSO_DB_URL`, `TURSO_DB_TOKEN`, `CLERK_SECRET_KEY` (servidor/secretas) y `PUBLIC_CLERK_PUBLISHABLE_KEY` (cliente/pública). No exponer secretos al cliente ni incluirlos en logs o documentación.
 - Consumir secretos desde `astro:env/server` en el cliente Turso y middleware; no usar `import.meta.env` para ellos.
 - Toda operación de datos debe respetar el scope por `userId`; no confiar en IDs enviados por cliente para autorizar acceso.
@@ -139,6 +141,9 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Plazos: `start_date` es la fecha de compra. En crédito, la primera cuota corresponde al primer corte que incluye esa fecha (compra el día de corte incluida); las siguientes corresponden a meses de corte consecutivos. El día de pago no desplaza el mes del estado de cuenta: corte/pago 7/7 implica pago el mes siguiente. Sin corte de crédito, la primera cuota corresponde al mes de compra. Compartir `installmentFirstMonth`, `installmentRemaining` e `isInstallmentInMonth` de `date.ts` entre Plazos, Tarjetas y Dashboard. La última cuota permanece visible durante su mes con `0/total`; desaparece al siguiente. Las lecturas calculan `remaining_months` al cierre del mes seleccionado (mes actual si no hay filtro) sin escribir en BD; es progreso del calendario, no confirmación de pagos. El campo almacenado no determina la vigencia. `cardStatementPeriod` excluye el corte anterior e incluye el actual, ajustando cortes 29–31 a meses cortos sin solapar periodos.
 
 ## UI, formularios y accesibilidad
+
+- `MonthSelector` abrevia el mes bajo `sm` y conserva el texto completo para lectores de pantalla y opciones. El balance y las listas de movimientos adaptan las columnas al ancho disponible. Usar `record-table` también en Historial de tarjetas.
+- Pasar a `DataTable` el `rowCount` de las filas renderizadas para distinguir un listado vacío. `ResultsPanel` anuncia la carga de tablas filtrables y mantiene las filas anteriores inertes mientras se actualizan. Evitar mostrar un estado vacío junto a un error.
 
 - En el resumen de recurrentes, `recurringCurrencyView` filtra las plantillas y los registros por la misma moneda para los conteos, saldos y tarjetas. Mostrar el mes ya cargado y bloquear las mutaciones si falla la actualización. Reintentar únicamente la lectura.
 - En Plazos, `remainingByCurrency` agrupa el restante por moneda y conserva los ceros del último mes. Mostrar el mes de los resultados cargados incluso si falla la siguiente consulta. En Tarjetas, usar `details` para desplegar el desglose del adeudo de un corte abierto en una sola moneda. Las notas con contenido se expanden sin editar.

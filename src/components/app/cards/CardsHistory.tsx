@@ -59,35 +59,45 @@ export default function CardsHistory({ initialData, initialCards, locale = "es" 
         <h2 className="text-base font-semibold text-string mb-3">{t.cards.historyTitle}</h2>
         {error && <p role="alert" className="text-sm text-danger-text mb-3">{error}</p>}
         {items.length === 0 ? (
-          <p className="text-sm text-string-muted">{t.empty.history}</p>
+          <p className="empty-state">{t.empty.history}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table aria-label={t.cards.historyTitle} className="w-full text-sm">
-              <thead>
-                <tr className="text-string-muted text-xs uppercase border-b border-border">
-                  <th className="text-left px-3 py-2">{t.table.month}</th>
-                  <th className="text-left px-3 py-2">{t.table.card}</th>
-                  <th className="text-right px-3 py-2">{t.stat.monthDebt}</th>
-                  <th className="text-right px-3 py-2">{t.stat.paidAmount}</th>
-                  <th className="text-right px-3 py-2">{t.stat.unpaidBalance}</th>
-                  <th className="text-center px-3 py-2">{t.table.status}</th>
+            <table role="table" aria-label={t.cards.historyTitle} className="record-table w-full text-sm">
+              <thead role="rowgroup">
+                <tr role="row" className="text-string-muted text-xs uppercase border-b border-border">
+                  <th scope="col" role="columnheader" className="text-left px-3 py-2">{t.table.month}</th>
+                  <th scope="col" role="columnheader" className="text-left px-3 py-2">{t.table.card}</th>
+                  <th scope="col" role="columnheader" className="text-right px-3 py-2">{t.stat.monthDebt}</th>
+                  <th scope="col" role="columnheader" className="text-right px-3 py-2">{t.stat.paidAmount}</th>
+                  <th scope="col" role="columnheader" className="text-right px-3 py-2">{t.stat.unpaidBalance}</th>
+                  <th scope="col" role="columnheader" className="text-center px-3 py-2">{t.table.status}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {items.map((d, i) => {
                   const card = cards.find(c => c.id === d.card_id);
                   const format = (amount: number) => formatAmount(amount, locale, d.currency);
                   return (
-                    <tr key={`${d.month}-${d.card_id}-${i}`} className="border-b border-border/50">
-                      <td className="px-3 py-2 text-string-muted">{monthLabel(d.month, locale)}</td>
-                      <td className="px-3 py-2 font-medium text-string">
+                    <tr role="row" key={`${d.month}-${d.card_id}-${i}`} className="border-b border-border">
+                      <td role="cell" data-column="date" className="px-3 py-2 text-string-muted">{monthLabel(d.month, locale)}</td>
+                      <td role="cell" data-column="name" className="px-3 py-2 font-medium wrap-anywhere text-string">
                         {card?.name ?? "?"}
                         {!d.currency && <span className="block text-xs font-normal text-string-muted">{t.cards.unknownCurrency}</span>}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono text-string">{format(d.statement_balance)}</td>
-                      <td className="px-3 py-2 text-right font-mono text-success">{format(d.paid_amount)}</td>
-                      <td className="px-3 py-2 text-right font-mono text-string">{format(Math.max(0, d.statement_balance - d.paid_amount))}</td>
-                      <td className="px-3 py-2 text-center">
+                      <td role="cell" className="px-3 py-2 text-right tabular-nums text-string">
+                        <span className="record-label" aria-hidden="true">{t.stat.monthDebt}</span>
+                        {format(d.statement_balance)}
+                      </td>
+                      <td role="cell" className="px-3 py-2 text-right tabular-nums text-success-text">
+                        <span className="record-label" aria-hidden="true">{t.stat.paidAmount}</span>
+                        {format(d.paid_amount)}
+                      </td>
+                      <td role="cell" className="px-3 py-2 text-right tabular-nums text-string">
+                        <span className="record-label" aria-hidden="true">{t.stat.unpaidBalance}</span>
+                        {format(Math.max(0, d.statement_balance - d.paid_amount))}
+                      </td>
+                      <td role="cell" className="px-3 py-2 text-center">
+                        <span className="record-label" aria-hidden="true">{t.table.status}</span>
                         <span className={`text-xs px-2 py-0.5 rounded-full ${d.is_paid ? "bg-info-bg text-info-text" : "bg-warning-bg text-warning-text"}`}>
                           {d.is_paid ? t.badge.paid : t.badge.pending}
                         </span>

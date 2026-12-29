@@ -60,6 +60,10 @@ En la aplicación, «Ver datos» abre una tabla de actividad diaria, gastos por 
 
 El sitemap incluye las dos landings prerenderizadas, `/es` y `/en`. Cada una publica un título, una descripción y metadatos Open Graph localizados, así como su canónica y enlaces `hreflang` a ambas versiones. La app y el login declaran `noindex`. Al añadir contenido público revisa el filtro del sitemap en `astro.config.mjs`.
 
+Las rutas inexistentes muestran una página propia de Open PRP con HTTP 404, `noindex` y un enlace al inicio en el idioma de la ruta.
+
+En móvil, el selector abrevia el mes y conserva los nombres completos en la lista. El historial de tarjetas muestra cada registro con sus etiquetas. Al cambiar filtros, las tablas mantienen visibles los resultados anteriores y bloquean sus acciones durante la carga.
+
 Actualmente no hay feed RSS ni integración `@astrojs/rss`.
 
 ## Stack
@@ -95,6 +99,7 @@ Actualmente no hay feed RSS ni integración `@astrojs/rss`.
 15. [Accesibilidad](#accesibilidad)
 16. [Variables de entorno](#variables-de-entorno)
 17. [Pruebas](#pruebas)
+    - [Validaciones pendientes](#validaciones-pendientes)
 18. [Despliegue](#despliegue)
 
 ## Arquitectura
@@ -215,7 +220,7 @@ Páginas públicas: `/es`, `/en`, `/es/app/login` y `/en/app/login`; `/` redirig
 
 ### Localización de componentes de Clerk
 
-Los componentes de Clerk (UserButton, SignIn/SignUp) se localizan por idioma con `@clerk/localizations`. El mapeo locale → recurso vive en `getClerkLocalization(locale)` (`src/lib/i18n/clerk-localizations.ts`): `es` → `esES`, `en` → `enUS` (default `esES`). La integración `clerk()` en `astro.config.mjs` recibe `localization: getClerkLocalization(DEFAULT_LOCALE)` como valor por defecto (solo afecta a componentes embebidos, no al Account Portal) y `prefetchUI: true`, independiente del `prefetch: false` de navegación Astro. `ClerkLocaleBridge` (`src/components/ui/ClerkLocaleBridge.tsx`, isla `client:load` en `AppLayout` y `LandingLayout`) ajusta la localización al locale de la página con `updateClerkOptions({ localization })` desde `@clerk/astro/client`.
+Los componentes de Clerk (UserButton, SignIn/SignUp) se localizan por idioma con `@clerk/localizations`. El mapeo locale → recurso vive en `getClerkLocalization(locale)` (`src/lib/i18n/clerk-localizations.ts`): `es` → `esES`, `en` → `enUS` (default `esES`). La integración `clerk()` en `astro.config.mjs` recibe `localization: getClerkLocalization(DEFAULT_LOCALE)` como valor por defecto (solo afecta a componentes embebidos, no al Account Portal) y `prefetchUI: true`, independiente del `prefetch: false` de navegación Astro. `ClerkLocaleBridge` (`src/components/ui/ClerkLocaleBridge.tsx`, isla `client:load` en `AppLayout` y `login.astro`) ajusta la localización al locale de la página con `updateClerkOptions({ localization })` desde `@clerk/astro/client`.
 
 ## Base de datos
 
@@ -562,9 +567,16 @@ Declaradas con el schema `envField` de Astro en `astro.config.mjs` (`env.schema`
 
 Ejecuta `pnpm test` desde la raíz del proyecto con Node.js 24 o superior. Las pruebas de `tests/` cubren calendarios, balances por moneda y persistencia de pagos en una base libSQL en memoria. Se ejecutan sin levantar Astro ni configurar Clerk o Turso.
 
-Después de `pnpm build`, ejecuta `pnpm run test:site` para revisar en `dist/` el idioma, el encabezado principal, el enlace de salto, las URL canónicas y alternativas y las imágenes sociales de ambas portadas. También comprueba que `robots.txt` anuncie el sitemap y que este solo incluya las dos portadas.
+Después de `pnpm build`, ejecuta `pnpm run test:site` para revisar en `dist/` el idioma, el encabezado principal, el enlace de salto, las URL canónicas y alternativas y las imágenes sociales de ambas portadas. También comprueba que `robots.txt` anuncie el sitemap y que este solo incluya las dos portadas. Valida además los destinos de las anclas, los identificadores únicos, los datos estructurados y el texto alternativo y las dimensiones de las imágenes sociales.
 
 En cada push y pull request, [Integridad del sitio](.github/workflows/ci.yml) instala con el lockfile congelado, ejecuta las pruebas, compila con una clave pública ficticia de Clerk y revisa el sitio generado. `pnpm check` queda fuera de CI hasta validar `astro check` con TypeScript 7. [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, Bearer y TruffleHog. La búsqueda de secretos omite la verificación en línea.
+
+### Validaciones pendientes
+
+- [ ] Auditar las portadas en español e inglés con Lighthouse y axe en móvil y escritorio. Revisar el contraste, las etiquetas accesibles y el rendimiento.
+- [ ] Iniciar sesión con una cuenta de prueba y comprobar que el Dashboard carga y permite cambiar de mes sin errores.
+- [ ] Usar registros ficticios para crear, consultar, editar y eliminar datos desde la app. Comprobar que los cambios persisten al recargar y que cancelar un modal conserva los datos.
+- [ ] Ejecutar `pnpm check` cuando `astro check` sea compatible con TypeScript 7 y revisar los diagnósticos antes de incorporarlo a CI.
 
 ## Despliegue
 

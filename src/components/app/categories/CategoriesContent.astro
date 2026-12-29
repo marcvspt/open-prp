@@ -88,7 +88,7 @@ const defaultForm = {
     createLabel={t.cta.newCategory}
     createModule="categories"
   />
-  <DataTable ariaLabel={t.page.categories}
+  <DataTable rowCount={items.length} ariaLabel={t.page.categories}
     columns={[
       t.table.name,
       t.table.type,

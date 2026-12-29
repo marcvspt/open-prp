@@ -101,7 +101,7 @@ const defaultForm = { name: "", type: "credit", max_limit: 0, cutoff_day: 15, pa
         <p class="text-sm text-string-muted">{t.cards.allCardsRegistered}</p>
         <button data-create="cards" class="px-3 py-1.5 text-sm font-medium rounded-lg action-primary cursor-pointer">{t.cta.newCard}</button>
       </div>
-      <DataTable ariaLabel={t.page.cards} columns={[t.table.name, t.table.type, { label: t.table.limit, align: "right" }, { label: t.table.cutoff, align: "center" }, { label: t.table.dueDay, align: "center" }, { label: t.table.actions, align: "right" }]} emptyMessage={t.empty.cards}>
+      <DataTable rowCount={cards.length} ariaLabel={t.page.cards} columns={[t.table.name, t.table.type, { label: t.table.limit, align: "right" }, { label: t.table.cutoff, align: "center" }, { label: t.table.dueDay, align: "center" }, { label: t.table.actions, align: "right" }]} emptyMessage={t.empty.cards}>
         {cards.map(c => {
           const typeLabel = c.type === "credit" ? t.badge.credit : c.type === "debit" ? t.badge.debit : t.badge.voucher;
           const typeColor = c.type === "credit" ? "bg-info-bg text-info-text" : c.type === "debit" ? "bg-success-bg text-success-text" : "bg-warning-bg text-warning-text";

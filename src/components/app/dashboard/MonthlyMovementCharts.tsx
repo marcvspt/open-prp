@@ -72,9 +72,9 @@ function RankedMovementPie({ ranking, title, t, formatAmount }: {
               }} />
             </PieChart>
           </ResponsiveContainer>
-          <ol className="space-y-2 text-sm">
+          <ol className="@container space-y-2 text-sm">
             {rows.map((row, index) => (
-              <li key={index} className="flex items-start justify-between gap-3">
+              <li key={index} className="flex flex-col gap-1 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-3">
                 <div className="flex min-w-0 items-start gap-2">
                   <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: row.fill }} />
                   <div className="min-w-0 wrap-anywhere">
@@ -82,7 +82,7 @@ function RankedMovementPie({ ranking, title, t, formatAmount }: {
                     <p className="text-xs text-string-muted">{row.detail}</p>
                   </div>
                 </div>
-                <span className="shrink-0 font-medium tabular-nums text-string">{formatAmount(row.amount)}</span>
+                <span className="min-w-0 wrap-anywhere font-medium tabular-nums text-string @max-sm:ps-4 @sm:text-right">{formatAmount(row.amount)}</span>
               </li>
             ))}
           </ol>
