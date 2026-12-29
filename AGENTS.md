@@ -10,8 +10,8 @@ Guía obligatoria para agentes que exploren o modifiquen este repositorio. Leer 
 
 ## Requisitos del entorno
 
-- **Node.js 24.0.0 o superior**, conforme a `engines.node` en `package.json`. Mantener este requisito sincronizado con el manifiesto.
-- **pnpm 12.30.1** según `packageManager` de `package.json`. Ambos workflows toman la versión de ese campo. Conservar `allowBuilds` y las excepciones de Clerk en `pnpm-workspace.yaml`. Usar `pnpm run <nombre>` para scripts.
+- **Node.js 26.0.0 o superior**, conforme a `engines.node` en `package.json`. Mantener este requisito sincronizado con el manifiesto.
+- **pnpm 12.31.0** según `packageManager` de `package.json`. Ambos workflows toman la versión de ese campo. Conservar `allowBuilds` y las excepciones de Clerk en `pnpm-workspace.yaml`. Usar `pnpm run <nombre>` para scripts.
 
 ## Responsabilidades y comandos
 
@@ -104,7 +104,9 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Middleware Clerk resuelve el usuario y expone `userId`, `createdAt` y `user` en locals. Sin sesión, protege las rutas app excepto login y redirige al login localizado; las landings son públicas.
 - Sincronizar perfil desde Clerk solo si falta email o display_name; evitar una llamada remota en cada request.
 - Localización Clerk mediante `getClerkLocalization` y `ClerkLocaleBridge` en `AppLayout` y `login.astro`. Mantener la portada sin esa isla. `UserButton` usa `/es/app/login` al cerrar sesión.
-- Mantener el contrato de `astro.config.mjs` en ambos README y en `.env.example`, única excepción de la raíz a `.env*`. Usar valores ficticios o vacíos en el ejemplo. La semilla consume `TURSO_DB_URL` y `TURSO_DB_TOKEN` desde `process.env`.
+- Mantener el contrato de `astro.config.mjs` en ambos README y en `.env.example`, única excepción de la raíz a `.env*`. Usar valores ficticios o vacíos en el ejemplo.
+- Declarar las variables de la aplicación con `envField` en `astro.config.mjs` y consumirlas desde `astro:env/server` o `astro:env/client` según corresponda. Fuera de Astro se permiten los mecanismos nativos de Node.js para cargar y leer variables. Por ejemplo, la semilla usa `--env-file` y `db/seed.js` solo lee `TURSO_DB_URL` y `TURSO_DB_TOKEN` mediante `process.env`.
+- `NODE_ENV` es obligatorio (`development`, `test` o `production`). Para futuras funciones de desarrollo exigir en servidor `NODE_ENV === "development"` y la bandera `DEV_` correspondiente en `true`. Declarar cada bandera con `envField.boolean` de servidor, acceso `secret` y `default: false`. Actualmente no hay banderas activas.
 - Variables declaradas con `envField` en Astro: `TURSO_DB_URL`, `TURSO_DB_TOKEN`, `CLERK_SECRET_KEY` (servidor/secretas) y `PUBLIC_CLERK_PUBLISHABLE_KEY` (cliente/pública). No exponer secretos al cliente ni incluirlos en logs o documentación.
 - Consumir secretos desde `astro:env/server` en el cliente Turso y middleware; no usar `import.meta.env` para ellos.
 - Toda operación de datos debe respetar el scope por `userId`; no confiar en IDs enviados por cliente para autorizar acceso.
@@ -123,7 +125,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - El middleware usa `rate-limiter-flexible` en memoria por instancia, usuario Clerk, método y patrón de ruta de escritura de API. `RATE_LIMIT_POINTS` (5) y `RATE_LIMIT_DURATION` (60 segundos) son enteros positivos de servidor. Responder 429 con `rate-limited` y `Retry-After`. Excluir lecturas y el cálculo automático paralelo de tarjetas.
 - Los filtros de Transacciones, Plazos y Despensa usan `category_id=uncategorized` para «Sin categoría» (NULL o cadena vacía). Reservar el valor vacío del filtro para todas las categorías. No enviar el valor especial en formularios CRUD.
 - `gifts` corresponde a Transacciones y Plazos, `loan` también a Pagos recurrentes y `hygiene` a Despensa y Transacciones. La semilla omite `electronics`.
-- El pie de la landing destaca el nombre completo de la licencia y enlaza a `LICENSE` del repositorio mediante `SITE_LINKS.license`.
+- En el pie de la landing, mantener el nombre completo de la licencia junto al copyright, con el mismo tamaño de texto y un enlace subrayado a `LICENSE` mediante `SITE_LINKS.license`.
 
 - Los 14 esquemas iniciales de `db/schemas/` eliminan tablas antes de crearlas. `db/seed.js` los lee desde `__dirname` en orden lexicográfico, continúa tras errores de sentencia e inserta el catálogo global. Reservar `pnpm run db:seed:dev` (`.env.development`) y `pnpm run db:seed:prod` (`.env.production`) al propietario para inicializar bases vacías o desechables. Nunca usarlos para validar ni migrar datos.
 - Cada cambio de esquema actualiza el SQL final correspondiente en `db/schemas/` y entrega el SQL de migración de producción directamente en el chat para que el usuario lo ejecute, sin crear archivos de migración ni otros archivos separados para entregarlo.

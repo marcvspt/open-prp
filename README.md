@@ -47,8 +47,8 @@ La guía de arquitectura y desarrollo está integrada en la [documentación téc
 
 ### Requisitos de desarrollo
 
-- Node.js **24 o superior**.
-- pnpm **12.30.1**, fijado en `packageManager` de [package.json](package.json) para ambos workflows.
+- Node.js **26 o superior**.
+- pnpm **12.31.0**, fijado en `packageManager` de [package.json](package.json) para ambos workflows.
 
 Desde la raíz, instala con `pnpm install --frozen-lockfile`, configura las [variables de entorno](#variables-de-entorno) y usa `pnpm run dev`. Consulta [Pruebas](#pruebas) antes de compilar.
 
@@ -563,10 +563,13 @@ Si hay más de diez movimientos, cada pastel muestra los nueve mayores y una úl
 
 Usa [`.env.example`](.env.example) como plantilla para `.env.development`. Git ignora `.env*` salvo el ejemplo de la raíz. Sustituye los valores ficticios y vacíos solo en privado. Configura Netlify por separado.
 
-`astro.config.mjs` valida la clave pública al compilar. El middleware omite la carga dinámica del módulo que importa `astro:env/server` durante el prerenderizado de portadas y robots. CI solo proporciona la clave pública ficticia. Para SSR configura los tres secretos obligatorios. La semilla lee únicamente `TURSO_DB_URL` y `TURSO_DB_TOKEN` mediante `process.env`. Comprueba el destino efectivo antes de inicializar una base, porque las variables ya exportadas prevalecen sobre `--env-file`.
+`astro.config.mjs` valida la clave pública al compilar. El middleware omite la carga dinámica del módulo que importa `astro:env/server` durante el prerenderizado de portadas y robots. CI usa `NODE_ENV=test` en las pruebas y `NODE_ENV=production` con una clave pública ficticia al compilar. Para SSR configura los tres secretos y `NODE_ENV`. La semilla es un script de Node y solo lee `TURSO_DB_URL` y `TURSO_DB_TOKEN` desde `process.env`. Comprueba el destino efectivo antes de inicializar una base, porque las variables ya exportadas prevalecen sobre `--env-file`.
+
+Usa `NODE_ENV=development` en `.env.development` y `NODE_ENV=production` en `.env.production` y en las funciones de Netlify. Actualmente este valor no activa funciones de la aplicación. Cada función futura de desarrollo requerirá `NODE_ENV === "development"` y su propia bandera `DEV_` en `true`. Las banderas se declararán con `envField.boolean` en el servidor y estarán desactivadas por defecto.
 
 | Variable | Contexto | Acceso | Descripción |
 |---|---|---|---|
+| `NODE_ENV` | server | secret | Obligatorio (`development`, `test`, `production`) |
 | `RATE_LIMIT_POINTS` | server | secret | Solicitudes permitidas por intervalo (5 por defecto) |
 | `RATE_LIMIT_DURATION` | server | secret | Duración del intervalo en segundos (60 por defecto) |
 | `TURSO_DB_URL` | server | secret | URL base de datos Turso |

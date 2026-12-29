@@ -51,6 +51,12 @@ export default defineConfig({
 
   env: {
     schema: {
+      NODE_ENV: envField.enum({
+        context: 'server',
+        access: 'secret',
+        values: ['development', 'test', 'production'],
+        optional: false,
+      }),
       RATE_LIMIT_POINTS: envField.number({
         context: 'server', access: 'secret', int: true, min: 1, default: 5,
       }),
