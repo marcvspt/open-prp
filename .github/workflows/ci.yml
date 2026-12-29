@@ -17,9 +17,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test
+        env:
+          NODE_ENV: test
       # Activar tras comprobar astro check con TypeScript 7 en este proyecto.
       # - run: pnpm run check
       - name: Compilar con una clave pública ficticia de Clerk
+        env:
+          NODE_ENV: production
         run: |
           export PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf '%s' 'ci.example.invalid$' | base64)"
           pnpm run build

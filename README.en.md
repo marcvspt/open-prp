@@ -47,8 +47,8 @@ The architecture and development guide is included in the [technical documentati
 
 ### Development requirements
 
-- Node.js **24 or newer**
-- pnpm **12.30.1**, pinned in the `packageManager` field of [package.json](package.json) for both workflows.
+- Node.js **26 or newer**
+- pnpm **12.31.0**, pinned in the `packageManager` field of [package.json](package.json) for both workflows.
 
 From the root, install with `pnpm install --frozen-lockfile`, configure [environment variables](#environment-variables) and use `pnpm run dev`. See [Tests](#tests) before building.
 
@@ -564,10 +564,13 @@ When there are more than ten movements, each pie chart shows the nine largest an
 
 Use [`.env.example`](.env.example) as a template for `.env.development`. Git ignores `.env*` except the root example. Replace dummy and blank values only in private. Configure Netlify separately.
 
-`astro.config.mjs` validates the public key at build time. Middleware skips the dynamic import of the module that loads `astro:env/server` when prerendering landing pages and robots. CI supplies only the dummy public key. Configure all three required secrets for SSR. The seed reads only `TURSO_DB_URL` and `TURSO_DB_TOKEN` via `process.env`. Check the effective target before initializing a database because exported variables take precedence over `--env-file`.
+`astro.config.mjs` validates the public key at build time. Middleware skips the dynamic import of the module that loads `astro:env/server` when prerendering landing pages and robots. CI uses `NODE_ENV=test` for tests and `NODE_ENV=production` with a dummy public key for builds. Configure the three secrets and `NODE_ENV` for SSR. The standalone Node seed reads only `TURSO_DB_URL` and `TURSO_DB_TOKEN` via `process.env`. Check the effective target before initializing a database because exported variables take precedence over `--env-file`.
+
+Use `NODE_ENV=development` in `.env.development` and `NODE_ENV=production` in `.env.production` and Netlify Functions. This setting currently enables no application features. Each future development feature will require both `NODE_ENV === "development"` and its own `DEV_` flag set to `true`. Flags will use server-side `envField.boolean` fields and default to `false`.
 
 | Variable | Context | Access | Description |
 |---|---|---|---|
+| `NODE_ENV` | server | secret | Required (`development`, `test`, `production`) |
 | `RATE_LIMIT_POINTS` | server | secret | Allowed requests per window (default 5) |
 | `RATE_LIMIT_DURATION` | server | secret | Window in seconds (default 60) |
 | `TURSO_DB_URL` | server | secret | Turso database URL |
