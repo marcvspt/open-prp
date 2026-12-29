@@ -1,5 +1,7 @@
 # Open PRP
 
+[Español](README.md) · [GPL-3.0-only license](LICENSE)
+
 **Personal Resource Planning** — your app for personal finances and daily organization, all in one place.
 
 Manage your income and expenses, credit cards, recurring payments, installment purchases, shopping list, pantry, tasks, notes and events from any device.
@@ -46,7 +48,9 @@ The architecture and development guide is included in the [technical documentati
 ### Development requirements
 
 - Node.js **24 or newer**
-- `pnpm` available in the environment.
+- pnpm **12.30.1**, pinned in the `packageManager` field of [package.json](package.json) for both workflows.
+
+From the root, install with `pnpm install --frozen-lockfile`, configure [environment variables](#environment-variables) and use `pnpm run dev`. See [Tests](#tests) before building.
 
 Installation, development and build commands are run by the user; the agent provides the required command and reviews the output shared by the user.
 
@@ -119,7 +123,12 @@ client (browser) → Astro SSR → API Routes → Repositories → Turso (libSQL
 ### Project structure
 
 ```
+db/                       → seed.js and initial schemas in schemas/
+public/                   → Files with stable URLs
+tests/                    → unit/, integration/, helpers/ and site/
 src/
+  assets/                 → Source assets for optimization
+  styles/global.css       → Global styles
   pages/
     [locale]/index.astro  → Public landing (prerendered)
     [locale]/app/*.astro  → App pages (SSR, protected)
@@ -155,7 +164,7 @@ src/
       form-fields.ts      → Form field helpers (parameterized with `t`)
       filter-fields.ts    → Filter constants (strings parameterized with `t`)
       general-fields.ts   → Button/CTA constants (strings parameterized with `t`)
-    dashboard/            → load.ts (SSR) + api.ts (client)
+    dashboard/            → load.ts (SSR) + Dashboard calculations
     ui/                   → HTTP client, theme, sidebar and hooks
   middleware.ts           → Clerk + per-route locale
 ```
@@ -237,7 +246,7 @@ getDb() → @libsql/client/web singleton client
 
 ### Schema (`db/schemas/`)
 
-14 modular files with numeric prefix, idempotent (`CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`). They represent the final state for new deploys.
+The 14 numbered files define the initial schema. **All drop tables with `DROP TABLE IF EXISTS` before creating them.** File 06 also drops legacy inventory and pantry tables.
 
 | # | File | Tables |
 |---|---|---|
@@ -246,8 +255,8 @@ getDb() → @libsql/client/web singleton client
 | 03 | `03-categories.sql` | `categories` |
 | 04 | `04-installments.sql` | `installments` |
 | 05 | `05-transactions.sql` | `transactions` |
-| 06 | `06-pantry.sql` | `pantry` |
-| 07 | `07-notes.sql` | `notes`, `note_tags`, `note_tag_links` |
+| 06 | `06-pantry.sql` | `pantry_items` |
+| 07 | `07-notes.sql` | `notes`, `note_tags`, `notes_tags` |
 | 08 | `08-events.sql` | `events` |
 | 09 | `09-recurring-payments.sql` | `recurring_payments`, `recurring_payment_monthly` |
 | 10 | `10-cashback.sql` | `cashback` |
@@ -260,15 +269,17 @@ getDb() → @libsql/client/web singleton client
 
 ### Seed (`db/seed.js`)
 
+**Only initialize an empty or disposable database.** The seed can erase data. Use separate procedures for migrations and validation. The ESM entry point `db/seed.js` resolves `schemas/` from `__dirname` and runs `.sql` files in lexicographic order (01–14). It logs individual statement failures and continues without a global transaction, which can leave a partially initialized database.
+
 The global Health category (`health`, 🏥) is available in Pantry, Transactions, Events and Installments.
 
-ESM, runs with the latest Node version. Inserts 3 global payment methods (payroll, transfer, cash) and 31 predefined categories in 6 sections (pantry, tasks, transactions, installments, recurring-payments, events). The global Clothing category (`clothing`) is available in Transactions and Installments. Pets (`pets`, 🐾) is available in Pantry, Transactions, Installments and Recurring payments. Seasonings (`seasonings`, 🧂) is available only in Pantry.
+It then inserts 3 global payment methods (payroll, transfer, cash) and 31 predefined categories in 6 sections (pantry, tasks, transactions, installments, recurring-payments, events). The global Clothing category (`clothing`) is available in Transactions and Installments. Pets (`pets`, 🐾) is available in Pantry, Transactions, Installments and Recurring payments. Seasonings (`seasonings`, 🧂) is available only in Pantry.
 
 Gifts is available in Transactions and Installments. Loan is available in both sections and in Recurring payments. Hygiene is available in Pantry and Transactions. Transactions, Installments and Pantry offer a “No category” filter (`category_id=uncategorized`).
 
 ```sh
-pnpm db:seed:dev    # uses .env.development
-pnpm db:seed:prod   # uses .env.production
+pnpm run db:seed:dev    # development, .env.development
+pnpm run db:seed:prod   # production, .env.production
 ```
 
 ## REST API
@@ -551,7 +562,9 @@ When there are more than ten movements, each pie chart shows the nine largest an
 
 ## Environment variables
 
-Declared with Astro's `envField` schema in `astro.config.mjs` (`env.schema`). The Turso client and middleware import secrets from `astro:env/server` instead of accessing them through `import.meta.env`. Secrets are resolved and validated when used on the server; public variables are validated during the build. Configure them in the local environment and Netlify.
+Use [`.env.example`](.env.example) as a template for `.env.development`. Git ignores `.env*` except the root example. Replace dummy and blank values only in private. Configure Netlify separately.
+
+`astro.config.mjs` validates the public key at build time. Middleware skips the dynamic import of the module that loads `astro:env/server` when prerendering landing pages and robots. CI supplies only the dummy public key. Configure all three required secrets for SSR. The seed reads only `TURSO_DB_URL` and `TURSO_DB_TOKEN` via `process.env`. Check the effective target before initializing a database because exported variables take precedence over `--env-file`.
 
 | Variable | Context | Access | Description |
 |---|---|---|---|
@@ -566,22 +579,23 @@ Declared with Astro's `envField` schema in `astro.config.mjs` (`env.schema`). Th
 
 ## Tests
 
-Run `pnpm test` from the project root with Node.js 24 or later. The tests in `tests/` cover schedules, balances by currency and payment persistence in an in-memory libSQL database. They run without starting Astro or configuring Clerk or Turso.
+From the root, run `pnpm run test` before building. `node:test` loads `tests/helpers/register-aliases.mjs` to resolve `@/`. `tests/unit/` covers isolated logic and `tests/integration/` checks currency, write limits and persistence in libSQL `:memory:` with fictitious accounts. These tests require no network, credentials or `dist/`.
 
-After `pnpm build`, run `pnpm run test:site` to check the language, main heading, skip link, canonical and alternate URLs, and social images of both landing pages in `dist/`. It also checks that `robots.txt` points to the sitemap and that the sitemap lists only those two pages. It also checks anchor targets, unique IDs, structured data, and social image alt text and dimensions.
+After `pnpm run build`, run `pnpm run test:site` (`tests/site/`) to check the language, main heading, skip link, canonical and alternate URLs, and social images of both landing pages in `dist/`. It also checks that `robots.txt` points to the sitemap and that the sitemap lists only those two pages. It also checks anchor targets, unique IDs, structured data, and social image alt text and dimensions.
 
-On every push and pull request, [Site integrity](.github/workflows/ci.yml) installs dependencies with a frozen lockfile, runs the tests, builds with a dummy Clerk publishable key, and checks the generated site. CI skips `pnpm check` until `astro check` has been validated with TypeScript 7. [Security](.github/workflows/security.yml) runs `pnpm audit --audit-level high`, Bearer, and TruffleHog. Secret scanning skips online verification.
+On every push and pull request, [Site integrity](.github/workflows/ci.yml) installs dependencies with a frozen lockfile, runs the tests, builds with a dummy Clerk publishable key, and checks the generated site. CI skips `pnpm run check` until `astro check` has been validated with TypeScript 7. [Security](.github/workflows/security.yml) runs `pnpm audit --audit-level high`, Bearer, and TruffleHog. Secret scanning skips online verification.
 
 ### Pending checks
 
+- [ ] Evaluate moving `@types/react` and `@types/react-dom` from `dependencies` to `devDependencies` together with a lockfile update and installation by the owner.
 - [ ] Audit the Spanish and English landing pages with Lighthouse and axe on mobile and desktop. Review contrast, accessible labels, and performance.
 - [ ] Sign in with a test account and verify that the Dashboard loads and switches months without errors.
 - [ ] Create, view, edit, and delete sample records in the app. Verify that changes persist after a reload and that canceling a modal leaves the data unchanged.
-- [ ] Run `pnpm check` once `astro check` supports TypeScript 7 and review the diagnostics before adding it to CI.
+- [ ] Run `pnpm run check` once `astro check` supports TypeScript 7 and review the diagnostics before adding it to CI.
 
 ## Deployment
 
-- Build: `pnpm build` → `dist/`.
+- Build: `pnpm run build` → `dist/`.
 - Adapter: `@astrojs/netlify` (serverless functions).
 - `@libsql/client/web` compatible with Netlify Functions.
 - Site: `https://oprp.marcvspt.tech`.

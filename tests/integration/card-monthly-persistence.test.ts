@@ -26,7 +26,7 @@ test("Los estados solo se escriben para su cuenta y el pago parcial guarda ambos
     "01-users.sql", "02-cards.sql", "03-categories.sql", "13-payment-methods.sql",
     "05-transactions.sql", "14-card-monthly.sql",
   ]) {
-    await db.executeMultiple(await readFile(new URL(`../db/schemas/${file}`, import.meta.url), "utf8"));
+    await db.executeMultiple(await readFile(new URL(`../../db/schemas/${file}`, import.meta.url), "utf8"));
   }
   await db.executeMultiple(`
     INSERT INTO users (id, clerk_id) VALUES ('alice', 'local-a'), ('bob', 'local-b');
