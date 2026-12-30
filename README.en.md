@@ -56,13 +56,13 @@ Installation, development and build commands are run by the user; the agent prov
 
 ## Sitemap and crawling
 
-The project integrates `@astrojs/sitemap` in `astro.config.mjs`, with `site` set to `https://oprp.marcvspt.tech`. The sitemap is generated during the build run by the user; `BaseLayout.astro` links to `/sitemap-index.xml`, and `src/pages/robots.txt.ts` advertises it in `robots.txt` using the configured domain.
+With `SITE_URL` set, Astro uses that origin for `site` and generates the sitemap with `@astrojs/sitemap`. `BaseLayout.astro` links to `/sitemap-index.xml` and `robots.txt` advertises it. Without this variable, both landing pages declare `noindex` and omit canonical links, `hreflang`, Open Graph, Twitter Cards and JSON-LD. The build skips the sitemap and its links.
 
 The landing page includes an Astro-rendered monthly summary with fictional data, features and frequently asked questions. Open Graph and Twitter Cards use `public/social-es.png` and `public/social-en.png` (1200 × 630). JSON-LD describes the website and web application. The manifest and mobile icons are served from `public/`.
 
 In the app, “View data” opens a table of daily activity, category expenses or amounts by payment method for the selected chart and currency. Pie charts include a list. Both the landing page and app provide a keyboard skip link and respect reduced motion preferences.
 
-The sitemap includes the two prerendered landing pages, `/es` and `/en`. Each publishes a localized title, description and Open Graph metadata, its own canonical URL, and `hreflang` links to both versions. The app and sign-in page declare `noindex`. Review the sitemap filter in `astro.config.mjs` when adding public content.
+With `SITE_URL` set, the sitemap includes the two prerendered landing pages, `/es` and `/en`. Each publishes a localized title, description and Open Graph metadata, its own canonical URL, and `hreflang` links to both versions. The app and sign-in page declare `noindex`. Review the sitemap filter in `astro.config.mjs` when adding public content.
 
 Missing routes display a custom Open PRP page with HTTP 404, `noindex`, and a link back to the home page in the route's language.
 
@@ -566,10 +566,13 @@ Use [`.env.example`](.env.example) as a template for `.env.development`. Git ign
 
 `astro.config.mjs` validates the public key at build time. Middleware skips the dynamic import of the module that loads `astro:env/server` when prerendering landing pages and robots. CI uses `NODE_ENV=test` for tests and `NODE_ENV=production` with a dummy public key for builds. Configure the three secrets and `NODE_ENV` for SSR. The standalone Node seed reads only `TURSO_DB_URL` and `TURSO_DB_TOKEN` via `process.env`. Check the effective target before initializing a database because exported variables take precedence over `--env-file`.
 
+In Netlify, set `SITE_URL=https://oprp.marcvspt.tech` only in Production, with the Builds scope and `Contains secret` unchecked. For another domain, use its HTTPS origin without a path, query or fragment. `astro.config.mjs` reads the process environment through `getEnv` and validates the HTTP or HTTPS origin with the schema and an additional check. Copying `.env.example` alone is insufficient. In PowerShell, run `$env:SITE_URL="https://example.com"` before building and keep the variable set for `pnpm run test:site`.
+
 Use `NODE_ENV=development` in `.env.development` and `NODE_ENV=production` in `.env.production` and Netlify Functions. This setting currently enables no application features. Each future development feature will require both `NODE_ENV === "development"` and its own `DEV_` flag set to `true`. Flags will use server-side `envField.boolean` fields and default to `false`.
 
 | Variable | Context | Access | Description |
 |---|---|---|---|
+| `SITE_URL` | server | public | Optional origin for indexing and the sitemap |
 | `NODE_ENV` | server | secret | Required (`development`, `test`, `production`) |
 | `RATE_LIMIT_POINTS` | server | secret | Allowed requests per window (default 5) |
 | `RATE_LIMIT_DURATION` | server | secret | Window in seconds (default 60) |
@@ -584,7 +587,7 @@ Use `NODE_ENV=development` in `.env.development` and `NODE_ENV=production` in `.
 
 From the root, run `pnpm run test` before building. `node:test` loads `tests/helpers/register-aliases.mjs` to resolve `@/`. `tests/unit/` covers isolated logic and `tests/integration/` checks currency, write limits and persistence in libSQL `:memory:` with fictitious accounts. These tests require no network, credentials or `dist/`.
 
-After `pnpm run build`, run `pnpm run test:site` (`tests/site/`) to check the language, main heading, skip link, canonical and alternate URLs, and social images of both landing pages in `dist/`. It also checks that `robots.txt` points to the sitemap and that the sitemap lists only those two pages. It also checks anchor targets, unique IDs, structured data, and social image alt text and dimensions.
+CI tests two builds, one without `SITE_URL` to verify `noindex` and the absence of domain metadata and the sitemap, and another with a dummy origin. With `SITE_URL` set, after `pnpm run build`, run `pnpm run test:site` (`tests/site/`) to check the language, main heading, skip link, canonical and alternate URLs, and social images of both landing pages in `dist/`. It also checks that `robots.txt` points to the sitemap and that the sitemap lists only those two pages. It also checks anchor targets, unique IDs, structured data, and social image alt text and dimensions.
 
 On every push and pull request, [Site integrity](.github/workflows/ci.yml) installs dependencies with a frozen lockfile, runs the tests, builds with a dummy Clerk publishable key, and checks the generated site. CI skips `pnpm run check` until `astro check` has been validated with TypeScript 7. [Security](.github/workflows/security.yml) runs `pnpm audit --audit-level high`, Bearer, and TruffleHog. Secret scanning skips online verification.
 
@@ -601,4 +604,4 @@ On every push and pull request, [Site integrity](.github/workflows/ci.yml) insta
 - Build: `pnpm run build` → `dist/`.
 - Adapter: `@astrojs/netlify` (serverless functions).
 - `@libsql/client/web` compatible with Netlify Functions.
-- Site: `https://oprp.marcvspt.tech`.
+- Recommended production origin (`SITE_URL`) for the current Open PRP domain, `https://oprp.marcvspt.tech`.
