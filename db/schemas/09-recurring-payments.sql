@@ -1,6 +1,3 @@
-DROP TABLE IF EXISTS recurring_payment_monthly;
-DROP TABLE IF EXISTS recurring_payments;
-
 CREATE TABLE IF NOT EXISTS recurring_payments (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

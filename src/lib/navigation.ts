@@ -11,6 +11,13 @@ export function getLandingNavigation(t: Locale): LandingNavigationLink[] {
   ];
 }
 
+export function getLegalNavigation(locale: LocaleCode, t: Locale) {
+  const path = getRelativeLocaleUrl(locale, "/legal/");
+  return (["terms", "privacy", "cookies"] as const).map(id => ({
+    id, href: `${path}#${id}`, label: t.legal[id].title,
+  }));
+}
+
 export function getFooterNavigation(locale: LocaleCode, t: Locale) {
   return [
     {

@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS payment_methods;
-
 CREATE TABLE IF NOT EXISTS payment_methods (
   id TEXT PRIMARY KEY,
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,

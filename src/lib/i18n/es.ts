@@ -543,7 +543,76 @@ export const es = {
     licenseIntro: "Código bajo la licencia",
     footerDescription: "Una aplicación de código abierto para organizar tus gastos, tarjetas, pagos y compras del día a día.",
     qData: "¿Dónde se guardan mis datos?",
-    aData: "Clerk gestiona el inicio de sesión. Open PRP guarda tu perfil y los registros que creas en Turso. El sitio se aloja en Netlify. El navegador recuerda tus preferencias de tema y moneda.",
+    aData: "Clerk gestiona el inicio de sesión. Open PRP guarda tu perfil y los registros que creas en Turso. El sitio se aloja en Netlify. El navegador recuerda tu tema y tu perfil guarda la moneda.",
+  },
+
+  legal: {
+    title: "Información legal y privacidad",
+    controller: "Responsable de esta instalación",
+    contact: "Contacto privado por LinkedIn",
+    terms: {
+      title: "Términos y condiciones",
+      items: [
+        {
+          heading: "Uso del servicio",
+          body: "Open PRP permite organizar tus finanzas y tareas personales. Puedes consultar la portada sin registrarte. Para guardar y consultar registros privados necesitas una cuenta. Protege tu acceso y cierra sesión en equipos compartidos.",
+        },
+        {
+          heading: "Información financiera",
+          body: "Los saldos y las proyecciones dependen de tus registros. Comprueba los importes y vencimientos con tu entidad financiera. La aplicación no mueve dinero ni ofrece asesoramiento financiero.",
+        },
+        {
+          heading: "Contenido y uso permitido",
+          body: "Conservas los derechos sobre tu contenido. Introduce solo información que puedas utilizar legítimamente. Evita números completos de tarjeta, códigos de seguridad, contraseñas y datos sensibles en los campos libres. Respeta las cuentas ajenas y los límites de uso del servicio.",
+        },
+        {
+          heading: "Código y servicios externos",
+          body: "La licencia GPL v3 se aplica al código. Si instalas tu propia copia, decides cómo gestionar los datos de esa instalación. Los enlaces de apoyo y redes sociales llevan a servicios con condiciones propias. Se mantienen los derechos irrenunciables que te reconozca la ley.",
+        },
+      ],
+    },
+    privacy: {
+      title: "Política de privacidad",
+      items: [
+        {
+          heading: "Visitas y seguridad",
+          body: "Netlify aloja el sitio y recibe datos técnicos como la IP, la ruta solicitada y el navegador. Clerk puede inicializarse incluso en páginas públicas. El interés legítimo en servir el sitio de forma segura y prevenir abusos fundamenta el tratamiento técnico necesario (art. 6.1.f del RGPD).",
+        },
+        {
+          heading: "Cuenta y registros",
+          body: "Clerk gestiona la autenticación. Para prestar el servicio solicitado (art. 6.1.b del RGPD), guardamos en Turso el identificador de Clerk, el correo y el nombre cuando están disponibles, la moneda y los registros que decidas crear. Pueden incluir movimientos, límites y fechas de tarjetas, compras, notas, eventos y tareas. Sin identificación de cuenta no podemos asociarte los registros privados.",
+        },
+        {
+          heading: "Conservación y supresión",
+          body: "Los registros se mantienen para que puedas consultar tu historial. Puedes editar o eliminar entradas desde la aplicación. Algunos cambios, como retirar una plantilla de pago recurrente, conservan el historial mensual. Eliminar tu cuenta en Clerk no elimina automáticamente los datos de Turso. Solicita por separado la supresión del perfil y del historial al responsable.",
+        },
+        {
+          heading: "Proveedores y transferencias",
+          body: "Netlify, Clerk y Turso pueden tratar datos fuera del Espacio Económico Europeo según la región y los servicios contratados. Puedes solicitar al responsable los destinos, las garantías aplicables y una copia de estas.",
+        },
+        {
+          heading: "Tus derechos",
+          body: "Usa el contacto del responsable para solicitar acceso, rectificación, supresión, limitación o portabilidad cuando corresponda. Puedes oponerte al tratamiento basado en interés legítimo y retirar cualquier consentimiento sin afectar al tratamiento anterior. Evita enviar datos financieros en la solicitud. Puedes reclamar ante la autoridad de protección de datos de tu residencia habitual, lugar de trabajo o lugar de la presunta infracción.",
+        },
+      ],
+    },
+    cookies: {
+      title: "Cookies y almacenamiento local",
+      items: [
+        {
+          heading: "Tema e idioma",
+          body: "Al elegir un tema, el navegador guarda la clave «theme» en localStorage hasta que la cambies o borres los datos del sitio. El idioma forma parte de la dirección y la moneda se guarda en tu perfil.",
+        },
+        {
+          heading: "Autenticación",
+          body: "Clerk utiliza cookies para reconocer el navegador y mantener la sesión. Por ejemplo, __session contiene un token de corta duración y __client permite renovarlo. Algunas cookies pueden persistir al cerrar el navegador según la configuración de sesión.",
+        },
+        {
+          heading: "Controles del navegador",
+          body: "Puedes cerrar sesión y borrar o bloquear las cookies y los datos del sitio en tu navegador. Esto puede impedir el acceso a tu cuenta o restablecer el tema. Open PRP no incorpora publicidad ni herramientas de análisis de visitas. Las gráficas de la aplicación resumen tus propios registros.",
+        },
+      ],
+    },
   },
 
   select: {

@@ -1,58 +1,48 @@
-import { createClient } from "@libsql/client";
 import { readFileSync, readdirSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, join } from "node:path";
+import { parseArgs, parseEnv } from "node:util";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const help = `pnpm run db:seed:dev [--dry-run]   (archivo interno .env.development)
+pnpm run db:seed:prod [--dry-run]  (archivo interno .env.production)
+Sin --dry-run se aplican los esquemas y el catálogo. Verifica la base de destino.
+--dry-run comprueba los archivos locales sin conectar. --help muestra esta ayuda.`;
 
-const client = createClient({
-  url: process.env.TURSO_DB_URL,
-  authToken: process.env.TURSO_DB_TOKEN,
-});
-
-async function nextSeq(table) {
-  const result = await client.execute(`SELECT COALESCE(MAX(seq), 0) + 1 AS next FROM "${table}"`);
-  return Number(result.rows[0]?.next ?? 1);
-}
-
-async function runSchemas() {
-  console.log("Running Schemas...");
-  const schemasDir = join(__dirname, "schemas");
-  const files = readdirSync(schemasDir).filter(f => f.endsWith(".sql")).sort();
-
-  for (const file of files) {
-    const sql = readFileSync(join(schemasDir, file), "utf-8");
-    const statements = sql.split(";").map(s => s.trim()).filter(s => s.length > 0 && !s.startsWith("--"));
-
-    for (const stmt of statements) {
-      try {
-        await client.execute(stmt);
-      } catch {
-        console.error("  ✗ failed to apply schema statement");
-      }
-    }
+function readConfig(file) {
+  const env = parseEnv(readFileSync(file, "utf8"));
+  const url = env.TURSO_DB_URL?.trim();
+  const authToken = env.TURSO_DB_TOKEN?.trim();
+  if (!authToken || !url || !/^(libsql|https):\/\/[^/?#@\s\\]+\/?$/.test(url)) {
+    throw new Error("Invalid configuration");
   }
-  console.log("  ✓ schemas complete!\n");
+  const target = new URL(url);
+  if (!target.hostname || target.username || target.password || /%/.test(target.hostname)) {
+    throw new Error("Invalid host");
+  }
+  return { url, authToken };
 }
 
-async function seed() {
-  console.log("Seeding database...");
+function readSchemas() {
+  const dir = join(import.meta.dirname, "schemas");
+  const files = readdirSync(dir).filter(name => name.endsWith(".sql")).sort();
+  if (files.length !== 14) throw new Error("Incomplete schema set");
+  return files.map((file, index) => {
+    const prefix = String(index + 1).padStart(2, "0");
+    const sql = readFileSync(join(dir, file), "utf8");
+    if (!file.startsWith(prefix + "-") || !/CREATE TABLE IF NOT EXISTS/i.test(sql) || /\bDROP\s+TABLE\b/i.test(sql)) {
+      throw new Error("Invalid schema");
+    }
+    return { file, sql };
+  });
+}
 
+function catalog() {
   const now = new Date().toISOString();
-
   // ── Payment Methods (global) ──
   const paymentMethods = [
     { name: "payroll", icon: "💰", color: "#f59e0b" },
     { name: "transfer", icon: "🔄", color: "#3b82f6" },
     { name: "cash", icon: "💵", color: "#22c55e" },
   ];
-  for (const pm of paymentMethods) {
-    await client.execute({
-      sql: "INSERT INTO payment_methods (id, user_id, name, type, icon, color, seq, created_at, updated_at) VALUES (?, ?, ?, 'global', ?, ?, ?, ?, ?)",
-      args: [crypto.randomUUID(), null, pm.name, pm.icon, pm.color, await nextSeq("payment_methods"), now, now],
-    });
-  }
-  console.log("  ✓ global payment methods created");
 
   // ── Categories (unified) ──
   const categories = [
@@ -97,24 +87,77 @@ async function seed() {
     { name: "entertainment", sections: ["events", "transactions", "installments", "recurring-payments"], icon: "📺", color: "#8b5cf6" },
     { name: "other", sections: ["events", "transactions", "installments", "recurring-payments"], icon: "📌", color: "#6b7280" },
   ];
-  for (const cat of categories) {
-    await client.execute({
-      sql: "INSERT INTO categories (id, user_id, name, sections, type, icon, color, seq, created_at, updated_at) VALUES (?, ?, ?, ?, 'global', ?, ?, ?, ?, ?)",
-      args: [crypto.randomUUID(), null, cat.name, JSON.stringify(cat.sections), cat.icon, cat.color, await nextSeq("categories"), now, now],
+
+  // NULL en user_id no impide duplicados con UNIQUE(user_id, name).
+  return [
+    ...paymentMethods.map(pm => ({
+      sql: `INSERT INTO payment_methods (id, name, type, icon, color, seq, created_at, updated_at)
+            SELECT ?, ?, 'global', ?, ?, (SELECT COALESCE(MAX(seq), 0) + 1 FROM payment_methods), ?, ?
+            WHERE NOT EXISTS (SELECT 1 FROM payment_methods WHERE type = 'global' AND user_id IS NULL AND name = ?)`,
+      args: [crypto.randomUUID(), pm.name, pm.icon, pm.color, now, now, pm.name],
+    })),
+    ...categories.map(cat => ({
+      sql: `INSERT INTO categories (id, name, sections, type, icon, color, seq, created_at, updated_at)
+            SELECT ?, ?, ?, 'global', ?, ?, (SELECT COALESCE(MAX(seq), 0) + 1 FROM categories), ?, ?
+            WHERE NOT EXISTS (SELECT 1 FROM categories WHERE type = 'global' AND user_id IS NULL AND name = ?)`,
+      args: [crypto.randomUUID(), cat.name, JSON.stringify(cat.sections), cat.icon, cat.color, now, now, cat.name],
+    })),
+  ];
+}
+
+async function connect(config) {
+  const { createClient } = await import("@libsql/client");
+  return createClient(config);
+}
+
+export async function main(args, create = connect, output = console) {
+  let failure = "Argumentos inválidos. Consulta la ayuda de tu destino con --help.";
+  try {
+    const { values, positionals } = parseArgs({
+      args, allowPositionals: true,
+      options: { help: { type: "boolean" }, "dry-run": { type: "boolean" } },
     });
+    if (values.help && !positionals.length) {
+      output.log(help);
+      return 0;
+    }
+    const [destination, file] = positionals;
+    const expected = destination === "dev" ? ".env.development" : destination === "prod" ? ".env.production" : null;
+    if (positionals.length !== 2 || !expected || basename(file) !== expected) throw new Error();
+    if (values.help) {
+      output.log(help);
+      return 0;
+    }
+
+    failure = `Revisa la lectura de ${expected}, TURSO_DB_URL y TURSO_DB_TOKEN.`;
+    const config = readConfig(file);
+    failure = "Revisa los 14 esquemas de db/schemas y el catálogo.";
+    const schemas = readSchemas();
+    const statements = catalog();
+    if (values["dry-run"]) {
+      output.log(`Configuración e insumos locales válidos (${destination}). Sin conexión ni escrituras.`);
+      return 0;
+    }
+
+    failure = "No se pudo crear el cliente de Turso.";
+    const client = await create(config);
+    try {
+      for (const { file, sql } of schemas) {
+        failure = `No se pudo aplicar ${file}.`;
+        await client.executeMultiple(sql);
+      }
+      failure = "No se pudo completar el catálogo global.";
+      await client.batch(statements, "write");
+      failure = "No se pudo cerrar el cliente.";
+    } finally {
+      await client.close();
+    }
+    output.log(`Inicialización completada (${destination}).`);
+    return 0;
+  } catch {
+    output.error(failure);
+    return 1;
   }
-  console.log("  ✓ categories created");
-
-  console.log("\nSeed complete!");
-  client.close();
 }
 
-async function main() {
-  await runSchemas();
-  await seed();
-}
-
-main().catch(() => {
-  console.error("Seed failed");
-  process.exit(1);
-});
+if (import.meta.main) process.exitCode = await main(process.argv.slice(2));

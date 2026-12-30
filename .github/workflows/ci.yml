@@ -15,20 +15,4 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run test
-        env:
-          NODE_ENV: test
-      # Activar tras comprobar astro check con TypeScript 7 en este proyecto.
-      # - run: pnpm run check
-      - name: Validar las portadas con y sin SITE_URL
-        env:
-          NODE_ENV: production
-        run: |
-          export PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf '%s' 'ci.example.invalid$' | base64)"
-          unset SITE_URL
-          pnpm run build
-          pnpm run test:site
-          export SITE_URL=https://ci.example.invalid
-          pnpm run build
-          pnpm run test:site
+      - run: pnpm run ci

@@ -4,3 +4,10 @@ export const SITE_DATA = {
   fullName: "Open Personal Resource Planning",
   license: "GNU General Public License v3.0",
 } as const;
+
+// Public details of this deployment. Replace before publishing another instance.
+export const PRIVACY_CONTACT = {
+  name: "marcvspt",
+  country: "",
+  email: "",
+};

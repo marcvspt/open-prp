@@ -1,0 +1,15 @@
+---
+import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
+import { getLegalNavigation } from "@/lib/navigation.ts";
+
+const locale = resolveLocale(Astro.currentLocale);
+const t = getLocaleDict(locale);
+---
+
+<nav aria-label={t.legal.title} class="flex flex-wrap justify-center gap-x-5 text-sm">
+  {getLegalNavigation(locale, t).map(({ href, label }) => (
+    <a href={href} class="inline-flex min-h-11 items-center text-string-muted underline underline-offset-4 hover:text-primary-text">
+      {label}
+    </a>
+  ))}
+</nav>
