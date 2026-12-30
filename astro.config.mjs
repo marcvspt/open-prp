@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
+import { getEnv, validateEnvVariable } from 'astro/env/runtime';
 
 import { getClerkLocalization } from '@/lib/i18n/clerk-localizations.ts';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locale.ts';
@@ -16,7 +17,16 @@ import netlify from '@astrojs/netlify';
 
 import sitemap from '@astrojs/sitemap';
 
-// https://astro.build/config
+const siteField = envField.string({ context: 'server', access: 'public', optional: true, url: true });
+// Astro necesita site antes de que esté disponible astro:env/server.
+const site = getEnv('SITE_URL')?.trim() || undefined;
+if (!validateEnvVariable(site, siteField).ok) {
+  throw new Error('SITE_URL debe ser una URL válida.');
+}
+if (site && (!/^https?:\/\//.test(site) || new URL(site).origin !== site.replace(/\/$/, ''))) {
+  throw new Error('SITE_URL debe ser un origen HTTP o HTTPS sin rutas.');
+}
+
 export default defineConfig({
   output: "server",
 
@@ -24,7 +34,7 @@ export default defineConfig({
 
   adapter: netlify(),
 
-  site: 'https://oprp.marcvspt.tech',
+  site,
 
   i18n: {
     defaultLocale: "es",
@@ -37,7 +47,7 @@ export default defineConfig({
     },
   },
 
-  integrations: [react(), sitemap({
+  integrations: [react(), !!site && sitemap({
     filter: (page) => /^\/(es|en)\/?$/.test(new URL(page).pathname),
   }), clerk({
     afterSignOutUrl: "/es/app/login",
@@ -51,6 +61,7 @@ export default defineConfig({
 
   env: {
     schema: {
+      SITE_URL: siteField,
       NODE_ENV: envField.enum({
         context: 'server',
         access: 'secret',
