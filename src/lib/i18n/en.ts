@@ -542,7 +542,76 @@ export const en: Locale = {
     licenseIntro: "Code licensed under",
     footerDescription: "An open-source app to organize everyday expenses, cards, payments and shopping lists.",
     qData: "Where is my data stored?",
-    aData: "Clerk handles sign-in. Open PRP stores your profile and the records you create in Turso. Netlify hosts the site. Your browser remembers your theme and currency preferences.",
+    aData: "Clerk handles sign-in. Open PRP stores your profile and the records you create in Turso. Netlify hosts the site. Your browser remembers your theme and your profile stores your currency.",
+  },
+
+  legal: {
+    title: "Legal information and privacy",
+    controller: "Data controller for this installation",
+    contact: "Private contact on LinkedIn",
+    terms: {
+      title: "Terms and conditions",
+      items: [
+        {
+          heading: "Using the service",
+          body: "Open PRP helps you organize your personal finances and tasks. You can browse the home page without registering. You need an account to save and view private records. Protect your sign-in details and sign out on shared devices.",
+        },
+        {
+          heading: "Financial information",
+          body: "Balances and projections depend on your entries. Verify amounts and due dates with your financial institution. The application does not transfer money or provide financial advice.",
+        },
+        {
+          heading: "Content and acceptable use",
+          body: "You retain the rights to your content. Only enter information you may lawfully use. Keep full card numbers, security codes, passwords and sensitive data out of free text fields. Respect other accounts and service usage limits.",
+        },
+        {
+          heading: "Code and external services",
+          body: "The GPL v3 license applies to the code. If you host your own copy, you decide how to manage data on that installation. Support and social links lead to services with their own terms. You retain all rights that cannot be waived under applicable law.",
+        },
+      ],
+    },
+    privacy: {
+      title: "Privacy policy",
+      items: [
+        {
+          heading: "Visits and security",
+          body: "Netlify hosts the site and receives technical data such as your IP address, requested path and browser. Clerk may initialize even on public pages. The legitimate interest in serving the site securely and preventing abuse is the basis for necessary technical processing (GDPR Article 6(1)(f)).",
+        },
+        {
+          heading: "Account and records",
+          body: "Clerk handles authentication. To provide the requested service (GDPR Article 6(1)(b)), we store your Clerk ID, email and name when available, currency and any records you choose to create in Turso. These may include transactions, card limits and dates, purchases, notes, events and tasks. Without an account identifier we cannot associate private records with you.",
+        },
+        {
+          heading: "Retention and erasure",
+          body: "Records are kept so you can review your history. You can edit or delete entries in the app. Some changes, such as removing a recurring payment template, preserve monthly history. Deleting your Clerk account does not automatically erase Turso data. Contact the controller separately to request erasure of your profile and history.",
+        },
+        {
+          heading: "Providers and transfers",
+          body: "Netlify, Clerk and Turso may process data outside the European Economic Area depending on the region and services contracted. You can ask the controller for the destinations, applicable safeguards and a copy of those safeguards.",
+        },
+        {
+          heading: "Your rights",
+          body: "Contact the controller to request access, rectification, erasure, restriction or portability where applicable. You may object to processing based on legitimate interests and withdraw any consent without affecting earlier processing. Avoid sending financial details in your request. You may complain to the data protection authority where you usually live, work or believe an infringement occurred.",
+        },
+      ],
+    },
+    cookies: {
+      title: "Cookies and local storage",
+      items: [
+        {
+          heading: "Theme and language",
+          body: "When you select a theme, your browser saves the “theme” key in localStorage until you change it or clear site data. The language is part of the URL and your currency is saved in your profile.",
+        },
+        {
+          heading: "Authentication",
+          body: "Clerk uses cookies to recognize the browser and maintain your session. For example, __session holds a short-lived token and __client allows it to be renewed. Some cookies may persist after you close your browser depending on session settings.",
+        },
+        {
+          heading: "Browser controls",
+          body: "You can sign out and clear or block cookies and site data in your browser. This may prevent sign-in or reset your theme. Open PRP includes no advertising or visitor analytics tools. The charts in the app summarize your own records.",
+        },
+      ],
+    },
   },
 
   select: {

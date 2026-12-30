@@ -1,8 +1,3 @@
-DROP TABLE IF EXISTS pantry_items;
-DROP TABLE IF EXISTS inventory_categories;
-DROP TABLE IF EXISTS inventory_items;
-DROP TABLE IF EXISTS pantry_categories;
-
 CREATE TABLE IF NOT EXISTS pantry_items (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

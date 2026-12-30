@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS installments;
-
 CREATE TABLE IF NOT EXISTS installments (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

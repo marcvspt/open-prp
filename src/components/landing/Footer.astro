@@ -5,6 +5,7 @@ import { getFooterNavigation } from "@/lib/navigation.ts";
 import { SITE_DATA } from "@/lib/site.ts";
 import { SITE_LINKS } from "@/lib/links.ts";
 import BrandLogo from "@/components/ui/BrandLogo.astro";
+import LegalLinks from "@/components/ui/LegalLinks.astro";
 import LinkedInIcon from "@/assets/linkedin.svg";
 import GithubIcon from "@/assets/github.svg";
 import XIcon from "@/assets/x.svg";
@@ -45,7 +46,10 @@ const profiles = [
         </nav>
       ))}
     </div>
-    <p class="mt-6 border-t border-border pt-5 text-center leading-relaxed text-balance text-string-muted">
+    <div class="mt-5 border-t border-border pt-2">
+      <LegalLinks />
+    </div>
+    <p class="mt-1 text-center leading-relaxed text-balance text-string-muted">
       © {new Date().getFullYear()} {SITE_DATA.name}. {t.landing.licenseIntro}{" "}
       <a class="font-semibold text-primary-text underline underline-offset-4 hover:no-underline"
         href={SITE_LINKS.license} target="_blank" rel="noopener noreferrer">

@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS categories;
-
 CREATE TABLE IF NOT EXISTS categories (
   id TEXT PRIMARY KEY,
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,

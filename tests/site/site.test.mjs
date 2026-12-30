@@ -22,6 +22,19 @@ test("robots.txt y el sitemap respetan SITE_URL", () => {
 });
 
 for (const locale of locales) {
+  test(`Avisos públicos en ${locale} enlazados desde la portada`, () => {
+    const html = read(`${locale}/legal/index.html`);
+    const footer = read(`${locale}/index.html`).match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
+    assert.ok(html.includes(`<html lang="${locale}"`));
+    assert.match(html, /name="robots" content="noindex"/);
+    assert.match(html, /<address\b/);
+    assert.equal(html.match(/<h1\b/g)?.length, 1);
+    for (const id of ["terms", "privacy", "cookies"]) {
+      assert.ok(footer.includes(`href="/${locale}/legal/#${id}"`), id);
+      assert.ok(html.includes(`id="${id}"`), id);
+    }
+  });
+
   test(`Portada en ${locale} con navegación accesible y metadatos localizados`, () => {
     const html = read(`${locale}/index.html`);
     assert.ok(html.includes(`<html lang="${locale}"`));

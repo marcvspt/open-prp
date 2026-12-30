@@ -4,54 +4,32 @@ permissions:
   contents: read
 
 jobs:
-  dependencies:
-    name: Dependencias (pnpm audit)
+  security:
+    name: ${{ matrix.label }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: audit
+            label: Dependencias (pnpm audit)
+            depth: 1
+          - check: bearer
+            label: Código (Bearer)
+            depth: 1
+          - check: trufflehog
+            label: Secretos (TruffleHog)
+            depth: 0
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: ${{ matrix.depth }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: 24
-      - run: pnpm audit --audit-level high
-
-  code:
-    name: Código (Bearer)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - run: >-
-          docker run --rm -v "$GITHUB_WORKSPACE:/tmp/scan:ro"
-          ghcr.io/bearer/bearer:2.1.3-amd64
-          scan /tmp/scan --no-extract --disable-version-check
-
-  secrets:
-    name: Secretos (TruffleHog)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Buscar secretos sin mostrar sus valores
-        shell: bash
+          node-version: 26
+      - run: pnpm run security ${{ matrix.check }}
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          range=()
-          if git merge-base --is-ancestor "$BASE" "$GITHUB_SHA" 2>/dev/null; then
-            range=(--since-commit "$BASE")
-          fi
-          docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" \
-            --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            ghcr.io/trufflesecurity/trufflehog:3.101.0 \
-            git file:///repo --branch "$GITHUB_SHA" "${range[@]}" \
-            --no-update --no-verification --fail --json |
-            jq -c '{detector: .DetectorName, file: .SourceMetadata.Data.Git.file, commit: .SourceMetadata.Data.Git.commit}'
+          SECURITY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

@@ -1,0 +1,59 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import BrandLogo from "@/components/ui/BrandLogo.astro";
+import LegalLinks from "@/components/ui/LegalLinks.astro";
+import Preferences from "@/components/ui/Preferences.astro";
+import { getLocaleDict, LOCALES, resolveLocale } from "@/lib/i18n/locale.ts";
+import { getLegalNavigation } from "@/lib/navigation.ts";
+import { PRIVACY_CONTACT } from "@/lib/site.ts";
+import { SITE_LINKS } from "@/lib/links.ts";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return LOCALES.map(locale => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.currentLocale);
+const t = getLocaleDict(locale);
+const home = getRelativeLocaleUrl(locale, "/");
+const { name, country, email } = PRIVACY_CONTACT;
+---
+
+<BaseLayout title={t.legal.title}>
+  <meta slot="head" name="robots" content="noindex" />
+  <a class="skip-link" href="#main-content">{t.common.skipContent}</a>
+  <header class="border-b border-border bg-panel">
+    <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-5 py-3">
+      <a href={home} class="inline-flex min-h-11 items-center"><BrandLogo class="h-7" /></a>
+      <Preferences locale={locale} compact />
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-3xl px-5 py-8 sm:py-12">
+    <h1 class="mb-4 text-center text-3xl font-bold text-balance sm:text-4xl">{t.legal.title}</h1>
+    <LegalLinks />
+    {getLegalNavigation(locale, t).map(({ id, label }) => (
+      <section id={id} tabindex="-1" aria-labelledby={`${id}-title`} class="mt-8 border-t border-border pt-7">
+        <h2 id={`${id}-title`} class="text-2xl font-bold">{label}</h2>
+        {id === "privacy" && (
+          <address class="mt-5 rounded-xl border border-border bg-panel p-4 not-italic">
+            <p class="text-sm text-string-muted">{t.legal.controller}</p>
+            <p class="font-semibold">{[name, country].filter(Boolean).join(", ")}</p>
+            <a href={email ? `mailto:${email}` : SITE_LINKS.linkedin} rel="noreferrer"
+              class="inline-block py-2 text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]">
+              {email || t.legal.contact}
+            </a>
+          </address>
+        )}
+        {t.legal[id].items.map(({ heading, body }) => (
+          <div class="mt-6">
+            <h3 class="mb-1 text-lg font-semibold">{heading}</h3>
+            <p class="leading-7 text-string-muted">{body}</p>
+          </div>
+        ))}
+      </section>
+    ))}
+    <a href={home} class="mt-8 inline-flex min-h-11 items-center text-primary-text underline underline-offset-4">{t.common.backHome}</a>
+  </main>
+</BaseLayout>

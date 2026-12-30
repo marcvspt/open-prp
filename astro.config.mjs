@@ -53,6 +53,7 @@ export default defineConfig({
     afterSignOutUrl: "/es/app/login",
     localization: getClerkLocalization(DEFAULT_LOCALE),
     prefetchUI: true,
+    telemetry: { disabled: true },
   })],
 
   vite: {

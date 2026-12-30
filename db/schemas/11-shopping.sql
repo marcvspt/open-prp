@@ -1,6 +1,3 @@
-DROP TABLE IF EXISTS shopping_items;
-DROP TABLE IF EXISTS shopping_lists;
-
 CREATE TABLE IF NOT EXISTS shopping_lists (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
