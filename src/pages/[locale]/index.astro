@@ -55,7 +55,7 @@ const FEATURES_INFO = LANDING_FEATURES.map(({ id, icon }) => ({ icon: FEATURE_IC
         </details>
       ))}
       <div class="flex flex-wrap items-center gap-5 pt-6">
-        <a class="landing-action" href={getRelativeLocaleUrl(locale, "/app")}>{t.landing.ctaStart}</a>
+        <a class="landing-action" data-astro-reload href={getRelativeLocaleUrl(locale, "/app")}>{t.landing.ctaStart}</a>
         <a class="text-primary-text underline underline-offset-4" href={SITE_LINKS.repository}>{t.landing.source}</a>
       </div>
     </div>

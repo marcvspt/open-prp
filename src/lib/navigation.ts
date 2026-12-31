@@ -1,4 +1,5 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { LEGAL_SECTIONS } from "@/lib/legal.ts";
 import { SITE_LINKS } from "@/lib/links.ts";
 import type { Locale } from "@/lib/i18n/es.ts";
 import type { LocaleCode } from "@/lib/i18n/locale.ts";
@@ -11,9 +12,13 @@ export function getLandingNavigation(t: Locale): LandingNavigationLink[] {
   ];
 }
 
+export function legalPath(locale: LocaleCode) {
+  return getRelativeLocaleUrl(locale, "/legal/");
+}
+
 export function getLegalNavigation(locale: LocaleCode, t: Locale) {
-  const path = getRelativeLocaleUrl(locale, "/legal/");
-  return (["terms", "privacy", "cookies"] as const).map(id => ({
+  const path = legalPath(locale);
+  return LEGAL_SECTIONS.map(id => ({
     id, href: `${path}#${id}`, label: t.legal[id].title,
   }));
 }

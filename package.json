@@ -1,6 +1,6 @@
 {
   "name": "open-prp",
-  "version": "1.19.0",
+  "version": "1.20.1",
   "description": "Aplicación de finanzas personales y organización diaria.",
   "license": "GPL-3.0-only",
   "type": "module",
@@ -13,12 +13,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --import ./tests/helpers/register-aliases.mjs --test \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
-    "test:site": "node --test \"tests/site/**/*.test.mjs\"",
-    "db:seed:dev": "node db/seed.js dev .env.development",
-    "db:seed:prod": "node db/seed.js prod .env.production",
-    "ci": "node scripts/checks/run.js ci",
-    "security": "node scripts/checks/run.js security",
+    "test": "node --env-file=scripts/checks/test.env --import ./tests/helpers/register-aliases.mjs --test \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:site": "node --env-file=scripts/checks/test.env --test \"tests/site/**/*.test.mjs\"",
+    "db:seed:dev": "node --env-file=.env.development db/seed.js dev",
+    "db:seed:prod": "node --env-file=.env.production db/seed.js prod",
+    "ci": "node --env-file=scripts/checks/test.env scripts/checks/run.js ci",
+    "security": "node --env-file=scripts/checks/test.env scripts/checks/run.js security",
     "astro": "astro"
   },
   "dependencies": {

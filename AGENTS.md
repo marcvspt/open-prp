@@ -45,7 +45,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 ## Organización y manifiesto
 
 - Conservar ESM, versiones, clasificación de dependencias y lockfile. Usar el orden de `orderManifest` de templates-astro, dos espacios y salto final. Ordenar dependencias por nombre con `sort()`. En scripts mantener `dev`, `build`, `preview`, `check`, `test`, `test:site`, `db:seed:dev`, `db:seed:prod`, los auxiliares propios por nombre y `astro` al final.
-- Mantener las invocaciones nativas de Astro. Para auxiliares que necesiten archivo, fijar la ruta dentro del script de `package.json` y distinguir destinos con sufijos. Aplicar también a futuros `security:*`. No pedir rutas al usuario ni pasar secretos. Ubicar utilidades nuevas en `scripts/<ámbito>/` con ESM, rutas relativas al módulo, ayuda y errores claros.
+- Mantener las invocaciones nativas de Astro. Todos los scripts personalizados deben comenzar con `node --env-file=<ruta>` en `package.json`. Usar `scripts/checks/test.env` sin secretos para pruebas, CI y seguridad. Distinguir destinos con sufijos. No pedir rutas al usuario ni pasar secretos. Ubicar utilidades nuevas en `scripts/<ámbito>/` con ESM, rutas relativas al módulo, ayuda y errores claros.
 
 ### Estructura e imports
 
@@ -79,7 +79,7 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 ### Esquemas y semilla
 
 - Mantener los 14 archivos numerados de [db/schemas](db/schemas) y su [inventario](README.md#schema-dbschemas). Usar `CREATE TABLE IF NOT EXISTS` y `CREATE INDEX IF NOT EXISTS`. Leerlos desde `import.meta.dirname` en orden 01–14 y aplicar cada archivo completo con `executeMultiple`. Detenerse ante errores, ocultar detalles del proveedor y cerrar el cliente en `finally`.
-- Reservar al propietario `pnpm run db:seed:dev` y `pnpm run db:seed:prod`. El manifiesto pasa `dev .env.development` o `prod .env.production` a `db/seed.js`. Validar destino y archivo con `parseArgs`, URL y token aislados. `--help` funciona sin archivo y `--dry-run` sin cliente ni escrituras. Verificar la base por separado. Consultar la [guía de Turso](README.md#base-de-datos).
+- Reservar al propietario `pnpm run db:seed:dev` y `pnpm run db:seed:prod`. Node carga `.env.development` o `.env.production` incluso con `--help`. Pasar solo el destino `dev` o `prod` a `db/seed.js`. Validarlo con `parseArgs` y rechazar credenciales de Turso del proceso que difieran del archivo comprobado con `parseEnv`. Mantener `--dry-run` sin cliente ni escrituras. Verificar la base por separado. Consultar la [guía de Turso](README.md#base-de-datos).
 - Insertar solo categorías y métodos globales ausentes por nombre con `user_id IS NULL` y `type = 'global'`. Conservar datos personales, IDs y secuencias. No introducir reinicios, generación de claves ni migraciones en la semilla.
 - Cada cambio de esquema actualiza el SQL final correspondiente en `db/schemas/` y entrega el SQL de migración de producción directamente en el chat para que el usuario lo ejecute, sin crear archivos de migración ni otros archivos separados para entregarlo.
 
@@ -152,14 +152,14 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 
 ### Idiomas y textos
 
-- Mantener `[locale]/legal.astro` prerenderizada con `noindex`, fuera del sitemap, y las anclas `#terms`, `#privacy` y `#cookies`. Compartir `LegalLinks` entre portada, login y avisos. Revisar los textos legales es/en al cambiar proveedores, almacenamiento o tratamiento de datos. El contacto público de la instalación se configura en `PRIVACY_CONTACT` de `site.ts`. Mantener desactivada la telemetría del cliente Clerk.
+- Mantener `[locale]/legal.astro` prerenderizada con `noindex`, fuera del sitemap, y las anclas `#terms`, `#privacy` y `#cookies`. Compartir `LegalLinks` entre portada, login, Sidebar, errores y avisos. Una columna sin JS, un main y un H1, resumen, fecha editorial real, responsable, índice y H2 con 5/6/3 H3 en orden es/en. Centralizar fecha, IDs e inventario en `src/lib/legal.ts` y rutas en `getLegalNavigation`. En legal conservar solo los tres fragmentos públicos al cambiar de idioma, sin filtros ni datos privados. Revalidar HTML generado, acceso sin secretos, red y almacenamiento con cada cambio de SDK, rutas, formularios, datos, borrado, dominios, contratos o finalidades. Mantener Clerk limitado al login y AppLayout con recarga al cruzar el límite público. Bloquear usos no exentos hasta una elección válida y permitir rechazo y retirada. Revisar los textos legales es/en al cambiar proveedores, almacenamiento o tratamiento de datos. El contacto público de la instalación se configura en `PRIVACY_CONTACT` de `site.ts`. Mantener desactivada la telemetría del cliente Clerk.
 
 - Locales actuales: `es` y `en`. No añadir idiomas salvo petición. Todos llevan prefijo; `/` redirige a `/es/`.
 - Resolver locale SSR con `resolveLocale(Astro.currentLocale)`; props tipadas con `LocaleCode` (salvo el puente intencional `ClerkLocaleBridge`). Generar URLs con `getRelativeLocaleUrl`.
 - Todo texto traducible UI vive en `es.ts` y `en.ts`; añadir ambos antes de usarlo. La identidad invariable de marca se comparte desde `site.ts`. Consumir con `t = getLocaleDict(locale)` o `useLocaleDict()`, nunca importar `es` para leer etiquetas en componentes. No añadir un `texts.ts` paralelo.
 - Strings dinámicos como funciones del diccionario; strings compartidos en el objeto interno `shared`. Clases, IDs, atributos `data-*` y query params no son textos UI.
 - Usar helpers de `form-fields.ts`, `filter-fields.ts` y `general-fields.ts` parametrizados con `t`; no duplicar fields ni etiquetas reutilizables inline.
-- Pasar locale a `monthLabel`, `formatDate` y `formatDateTime`. El cambio de idioma conserva ruta, query string y hash. En la landing usar las rutas canónicas `/es/` y `/en/` con barra final.
+- Pasar locale a `monthLabel`, `formatDate` y `formatDateTime`. El cambio de idioma conserva ruta, query string y hash salvo en la página legal, que descarta la consulta y limita el fragmento a sus tres secciones. En la landing usar las rutas canónicas `/es/` y `/en/` con barra final.
 - Datos de sistema en inglés, minúsculas y kebab-case; datos del usuario se conservan exactamente como los escribió. Display mediante `displayCategoryName` y `displayPaymentMethodName`.
 
 ### UI, formularios y accesibilidad
@@ -241,14 +241,14 @@ No introducir otra arquitectura, ORM, sistema de estilos o proveedor por conveni
 - Compartir `scripts/checks/run.js` entre GitHub Actions y los comandos locales del propietario. `pnpm run ci` ejecuta la secuencia anterior. `pnpm run security` comprueba Docker y ejecuta `pnpm audit --audit-level high`, Bearer y TruffleHog. `.github/workflows/security.yml` distribuye los argumentos `audit`, `bearer` y `trufflehog` en paralelo. Mantener el escaneo de commits sin red ni verificación y mostrar solo detector, archivo y commit de cada hallazgo. En local usar la referencia de seguimiento como base cuando sea un antecesor distinto de HEAD.
 
 - Revisar la [matriz de cambios](CONTRIBUTING.md#qué-comprobar-según-el-cambio). Para la semilla inyectar un cliente simulado y probar la repetición en memoria. Usar archivos temporales ficticios y `tests/fixtures/` para datos reutilizables. No cargar `.env.test` en las suites actuales. Mantener `*.test.ts` en unit e integración y `*.test.mjs` en site.
-- Mantener Node 26 en ambos workflows y en `.nvmrc` para el build de Netlify. Revisar `git diff --check`, rutas, anclas, comandos y ejemplos. Comunicar las comprobaciones estáticas por separado.
+- Mantener Node 26 en ambos workflows y comprobar su selección en Netlify. Revisar `git diff --check`, rutas, anclas, comandos y ejemplos. Comunicar las comprobaciones estáticas por separado.
 
 ## Documentación y entrega
 
 ### Mantenimiento de documentación
 
 - **Actualizar siempre este `AGENTS.md` en la misma tarea cuando haya cambios importantes**: funcionalidades, componentes relevantes, arquitectura, rutas, datos, dependencias, autenticación, despliegue o convenciones. Describir el comportamiento final y eliminar instrucciones obsoletas o contradictorias.
-- La documentación de producto y técnica está unificada en `README.md` (fuente principal en español) y `README.en.md` (traducción inglesa). Actualizar primero el README español y después el inglés cuando el cambio afecte su contenido. Mantener enlaces e índice técnico coherentes; no crear archivos DOCS separados.
+- La documentación de producto y técnica está unificada en `README.md` (fuente principal en español) y `README.en.md` (traducción inglesa). Actualizar primero el README español y después el inglés cuando el cambio afecte su contenido. Mantener enlaces e índice técnico coherentes; la [matriz legal](docs/legal.md) es la excepción técnica para fuentes, decisiones pendientes y evidencias. No duplicar los avisos públicos.
 - No documentar funciones previstas como si ya existieran. Distinguir implementación actual y trabajo pendiente, especialmente en sitemap, RSS y mutaciones CRUD.
 
 ### Contribuciones y mensajes de commit

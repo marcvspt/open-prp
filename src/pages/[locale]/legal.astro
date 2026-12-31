@@ -6,6 +6,7 @@ import LegalLinks from "@/components/ui/LegalLinks.astro";
 import Preferences from "@/components/ui/Preferences.astro";
 import { getLocaleDict, LOCALES, resolveLocale } from "@/lib/i18n/locale.ts";
 import { getLegalNavigation } from "@/lib/navigation.ts";
+import { LEGAL_REVIEW, STORAGE_INVENTORY } from "@/lib/legal.ts";
 import { PRIVACY_CONTACT } from "@/lib/site.ts";
 import { SITE_LINKS } from "@/lib/links.ts";
 
@@ -18,6 +19,9 @@ export function getStaticPaths() {
 const locale = resolveLocale(Astro.currentLocale);
 const t = getLocaleDict(locale);
 const home = getRelativeLocaleUrl(locale, "/");
+const reviewed = new Intl.DateTimeFormat(locale === "es" ? "es-MX" : "en-US", {
+  dateStyle: "long", timeZone: "UTC",
+}).format(new Date(LEGAL_REVIEW));
 const { name, country, email } = PRIVACY_CONTACT;
 ---
 
@@ -27,29 +31,39 @@ const { name, country, email } = PRIVACY_CONTACT;
   <header class="border-b border-border bg-panel">
     <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-5 py-3">
       <a href={home} class="inline-flex min-h-11 items-center"><BrandLogo class="h-7" /></a>
-      <Preferences locale={locale} compact />
+      <Preferences locale={locale} compact legal />
     </div>
   </header>
-  <main id="main-content" tabindex="-1" class="mx-auto max-w-3xl px-5 py-8 sm:py-12">
-    <h1 class="mb-4 text-center text-3xl font-bold text-balance sm:text-4xl">{t.legal.title}</h1>
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-[76ch] wrap-anywhere px-5 py-8 sm:py-12">
+    <h1 class="mb-4 text-3xl font-bold text-balance sm:text-4xl">{t.legal.title}</h1>
+    <p class="leading-7">{t.legal.summary}</p>
+    <p class="mt-2 text-sm text-string-muted">{t.legal.reviewed} · <time datetime={LEGAL_REVIEW}>{reviewed}</time></p>
+    <address class="my-5 rounded-xl border border-border bg-panel px-4 pt-4 pb-2 not-italic">
+      <p class="text-sm text-string-muted">{t.legal.controller}</p>
+      <p class="font-semibold">{[name, country].filter(Boolean).join(", ")}</p>
+      <a href={email ? `mailto:${email}` : SITE_LINKS.linkedin} rel="noreferrer"
+        class="inline-block min-h-11 py-2 text-primary-text underline underline-offset-4">
+        {email || t.legal.contact}
+      </a>
+    </address>
     <LegalLinks />
     {getLegalNavigation(locale, t).map(({ id, label }) => (
-      <section id={id} tabindex="-1" aria-labelledby={`${id}-title`} class="mt-8 border-t border-border pt-7">
+      <section id={id} tabindex="-1" aria-labelledby={`${id}-title`} class="mt-8 scroll-mt-20 border-t border-border pt-7">
         <h2 id={`${id}-title`} class="text-2xl font-bold">{label}</h2>
-        {id === "privacy" && (
-          <address class="mt-5 rounded-xl border border-border bg-panel p-4 not-italic">
-            <p class="text-sm text-string-muted">{t.legal.controller}</p>
-            <p class="font-semibold">{[name, country].filter(Boolean).join(", ")}</p>
-            <a href={email ? `mailto:${email}` : SITE_LINKS.linkedin} rel="noreferrer"
-              class="inline-block py-2 text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]">
-              {email || t.legal.contact}
-            </a>
-          </address>
-        )}
-        {t.legal[id].items.map(({ heading, body }) => (
+        {t.legal[id].items.map(item => (
           <div class="mt-6">
-            <h3 class="mb-1 text-lg font-semibold">{heading}</h3>
-            <p class="leading-7 text-string-muted">{body}</p>
+            <h3 class="mb-1 text-lg font-semibold">{item.heading}</h3>
+            {item.body.map(paragraph => <p class="mt-2 leading-7 text-string-muted">{paragraph}</p>)}
+            {"inventory" in item && item.inventory && (
+              <dl class="mt-4 divide-y divide-border rounded-xl border border-border bg-panel px-4">
+                {STORAGE_INVENTORY.map(([key, technology, name]) => (
+                  <div class="py-4">
+                    <dt class="font-semibold">{technology} · <code>{name}</code></dt>
+                    <dd class="mt-1 leading-7 text-string-muted">{t.legal.cookies.inventory[key]}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         ))}
       </section>

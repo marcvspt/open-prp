@@ -11,7 +11,7 @@ for (const locale of ["es", "en"]) {
       for (const suffix of ["", "/", "/dashboard", "/dashboard/", "/login/extra"]) {
         assert.equal(requiresSession(app + suffix), true, suffix);
       }
-      for (const path of [`/${locale}/`, app + "/login", app + "/login/", app + "lications", "/api/cards"]) {
+      for (const path of [`/${locale}/`, `/${locale}/legal${slash}`, app + "/login", app + "/login/", app + "lications", "/api/cards"]) {
         assert.equal(requiresSession(path), false, path);
       }
     }

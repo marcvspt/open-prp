@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import LegalLinks from "@/components/ui/LegalLinks.astro";
 import BrandLogo from "@/components/ui/BrandLogo.astro";
 import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
 
@@ -25,6 +26,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
         <a href={retryHref} data-astro-reload class="action-primary inline-flex min-h-11 items-center rounded-lg px-5 font-semibold">{t.common.retry}</a>
         <a href={getRelativeLocaleUrl(locale, "/")} data-astro-reload class="inline-flex min-h-11 items-center px-2 text-primary-text hover:underline">{t.common.backHome}</a>
       </div>
+      <div class="mt-5"><LegalLinks /></div>
     </div>
   </main>
 </BaseLayout>

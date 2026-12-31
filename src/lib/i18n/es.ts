@@ -547,52 +547,76 @@ export const es = {
   },
 
   legal: {
-    title: "Información legal y privacidad",
-    controller: "Responsable de esta instalación",
+    title: "Información legal",
+    summary: "Aquí puedes consultar las reglas de uso, qué ocurre con tus registros privados y qué guarda el navegador.",
+    reviewed: "Última revisión editorial",
+    controller: "Operador y responsable del tratamiento",
     contact: "Contacto privado por LinkedIn",
+    loginNotice: "Clerk gestiona el acceso y la sesión. Al entrar en la app se crea o recupera tu perfil en Turso. Consulta los avisos antes de registrarte.",
+    recordNotice: "Los datos que guardes se vinculan a tu cuenta en Turso. Evita contraseñas y números completos de tarjeta.",
     terms: {
       title: "Términos y condiciones",
       items: [
         {
-          heading: "Uso del servicio",
-          body: "Open PRP permite organizar tus finanzas y tareas personales. Puedes consultar la portada sin registrarte. Para guardar y consultar registros privados necesitas una cuenta. Protege tu acceso y cierra sesión en equipos compartidos.",
+          heading: "Objeto y alcance",
+          body: ["Open PRP permite organizar finanzas y tareas personales. La portada y estos avisos son públicos. Para consultar o guardar registros privados necesitas una cuenta. La aplicación no cobra por registrarte ni procesa pagos. Los aportes externos son voluntarios."],
         },
         {
-          heading: "Información financiera",
-          body: "Los saldos y las proyecciones dependen de tus registros. Comprueba los importes y vencimientos con tu entidad financiera. La aplicación no mueve dinero ni ofrece asesoramiento financiero.",
+          heading: "Condiciones de uso",
+          body: ["Protege tus credenciales, respeta las cuentas ajenas y los límites de escritura. Usa solo información que puedas tratar legítimamente. Evita datos sensibles, contraseñas, números completos de tarjeta o códigos de seguridad en nombres y notas. No envíes datos financieros a Clerk.",
+            "Cierra sesión en equipos compartidos. Para darte de baja, solicita al operador el cierre de la cuenta y la supresión del historial. Si eliminas tu identidad en Clerk, pide también la supresión en Turso."],
         },
         {
-          heading: "Contenido y uso permitido",
-          body: "Conservas los derechos sobre tu contenido. Introduce solo información que puedas utilizar legítimamente. Evita números completos de tarjeta, códigos de seguridad, contraseñas y datos sensibles en los campos libres. Respeta las cuentas ajenas y los límites de uso del servicio.",
+          heading: "Contenidos y propiedad intelectual",
+          body: ["Conservas los derechos sobre tu contenido. La licencia GPL-3.0-only permite usar, modificar y distribuir el código bajo sus condiciones. No concede acceso a cuentas ni a datos de esta instalación. Quien aloje otra copia gestiona su propio servicio. Las redes sociales y plataformas de apoyo tienen condiciones propias."],
         },
         {
-          heading: "Código y servicios externos",
-          body: "La licencia GPL v3 se aplica al código. Si instalas tu propia copia, decides cómo gestionar los datos de esa instalación. Los enlaces de apoyo y redes sociales llevan a servicios con condiciones propias. Se mantienen los derechos irrenunciables que te reconozca la ley.",
+          heading: "Disponibilidad y responsabilidad",
+          body: ["El acceso depende de la conexión, el alojamiento y los proveedores de identidad y datos. Puede interrumpirse por mantenimiento o fallos. Los saldos, cuotas y gráficas dependen de tus registros y fechas de corte. El avance de las cuotas no acredita pagos. Contrasta los resultados y vencimientos con tu entidad. La app no mueve dinero ni ofrece asesoría financiera. Se mantienen tus derechos irrenunciables."],
+        },
+        {
+          heading: "Cambios y contacto",
+          body: ["Consulta la fecha de revisión al inicio de esta página. Dirige tus dudas o incidencias al operador por el canal indicado. La publicación de cambios no sustituye los avisos o consentimientos que exija la ley."],
         },
       ],
     },
     privacy: {
-      title: "Política de privacidad",
+      title: "Aviso de privacidad",
       items: [
         {
-          heading: "Visitas y seguridad",
-          body: "Netlify aloja el sitio y recibe datos técnicos como la IP, la ruta solicitada y el navegador. Clerk puede inicializarse incluso en páginas públicas. El interés legítimo en servir el sitio de forma segura y prevenir abusos fundamenta el tratamiento técnico necesario (art. 6.1.f del RGPD).",
+          heading: "Responsable y contacto",
+          body: ["La ficha inicial identifica a quien gestiona esta instalación y decide cómo se usan los datos. Utiliza el contacto privado para cuestiones de privacidad. Si usas LinkedIn, esa plataforma también tratará tu mensaje conforme a sus reglas."],
         },
         {
-          heading: "Cuenta y registros",
-          body: "Clerk gestiona la autenticación. Para prestar el servicio solicitado (art. 6.1.b del RGPD), guardamos en Turso el identificador de Clerk, el correo y el nombre cuando están disponibles, la moneda y los registros que decidas crear. Pueden incluir movimientos, límites y fechas de tarjetas, compras, notas, eventos y tareas. Sin identificación de cuenta no podemos asociarte los registros privados.",
+          heading: "Datos, finalidades y bases jurídicas",
+          body: [
+            "Visita. El navegador envía la IP, la ruta y cabeceras a Netlify para recibir la página. Sin los datos de conexión no se puede entregar. La entrega dura la petición y los registros técnicos dependen del alojamiento. Si se aplica el RGPD, el interés en mantener el sitio accesible y seguro solo puede justificar este uso si es necesario y prevalece tras ponderarlo con tus derechos (art. 6.1.f).",
+            "Acceso. Clerk verifica los datos de acceso que facilitas y la sesión del navegador. Sin identificación no puedes entrar. El servidor asocia tu identificador de Clerk con un perfil en Turso y, si faltan, consulta el correo y el nombre disponibles en Clerk. La sesión depende de la configuración de Clerk. El perfil persiste al salir. La sincronización de nombre y correo es complementaria al identificador.",
+            "Organización. Tú eliges qué registrar. Netlify procesa las solicitudes y Turso guarda por cuenta tu moneda, ingresos, gastos, categorías, métodos de pago, tarjetas, límites, cortes, deudas, cuotas, cashback, pagos recurrentes, despensa, listas, notas, tareas y eventos. Sin una entrada no se guarda ni se incluye en tus cálculos. Si omites la moneda se usa la predeterminada.",
+            "Si se aplica el RGPD, la ejecución del servicio acordado (art. 6.1.b) solo ampara los datos objetivamente necesarios para autenticarte y realizar las operaciones que solicites. No cubre automáticamente datos de perfil adicionales. Si rige la ley mexicana, el tratamiento de datos financieros o patrimoniales exige consentimiento expreso salvo excepción legal. Iniciar sesión no equivale a otorgarlo.",
+            "Prevención de abusos. Para limitar escrituras, cada instancia del servidor cuenta temporalmente las solicitudes por identificador de Clerk, método y ruta de API. Sin este control no se admite la operación protegida. El exceso bloquea esa escritura durante el resto del intervalo. El interés en evitar saturación y proteger cuentas requiere la misma ponderación del art. 6.1.f.",
+            "Solicitudes de derechos. El responsable necesita tu petición, un medio de respuesta y, cuando sea necesario, prueba de identidad para tramitarla y acreditar la respuesta durante el plazo legal aplicable. Sin verificación suficiente puede no ser posible entregar datos. Cuando el RGPD obliga a atender la solicitud, se aplica su art. 6.1.c.",
+          ],
         },
         {
-          heading: "Conservación y supresión",
-          body: "Los registros se mantienen para que puedas consultar tu historial. Puedes editar o eliminar entradas desde la aplicación. Algunos cambios, como retirar una plantilla de pago recurrente, conservan el historial mensual. Eliminar tu cuenta en Clerk no elimina automáticamente los datos de Turso. Solicita por separado la supresión del perfil y del historial al responsable.",
+          heading: "Destinatarios y transferencias",
+          body: ["Netlify presta alojamiento y ejecuta el servidor, Clerk gestiona la identidad y Turso la base de datos. Las regiones y subcontrataciones pueden implicar tratamiento fuera del Espacio Económico Europeo. Solicita al responsable los países de destino y una copia de las garantías aplicables. Cuando rige el RGPD, las transferencias requieren una decisión de adecuación, garantías válidas como cláusulas contractuales tipo u otra vía legal aplicable."],
         },
         {
-          heading: "Proveedores y transferencias",
-          body: "Netlify, Clerk y Turso pueden tratar datos fuera del Espacio Económico Europeo según la región y los servicios contratados. Puedes solicitar al responsable los destinos, las garantías aplicables y una copia de estas.",
+          heading: "Conservación",
+          body: ["El perfil y el historial en Turso no tienen caducidad automática en la app. Eliminar una entrada quita el registro correspondiente de la base activa según sus relaciones. Borrar una lista elimina sus artículos. Al retirar una plantilla recurrente se eliminan los meses futuros sin pagar y se mantienen los registros hasta el mes actual y todos los pagados. La plantilla se archiva si queda historial.",
+            "Cerrar sesión termina ese acceso. Borrar la cuenta de Clerk no borra automáticamente el perfil ni el historial de Turso. Solicita su supresión por separado. Los registros técnicos y las copias recuperables del proveedor pueden tener otros plazos. Borrar una fila no garantiza su desaparición inmediata de las copias."],
         },
         {
-          heading: "Tus derechos",
-          body: "Usa el contacto del responsable para solicitar acceso, rectificación, supresión, limitación o portabilidad cuando corresponda. Puedes oponerte al tratamiento basado en interés legítimo y retirar cualquier consentimiento sin afectar al tratamiento anterior. Evita enviar datos financieros en la solicitud. Puedes reclamar ante la autoridad de protección de datos de tu residencia habitual, lugar de trabajo o lugar de la presunta infracción.",
+          heading: "Derechos y reclamaciones",
+          body: ["Escribe al contacto inicial con tu nombre, medio de respuesta, derecho y datos afectados. Solicita un canal seguro para acreditar tu identidad o representación. No envíes credenciales ni movimientos por redes sociales.",
+            "Según corresponda puedes acceder a tus datos, rectificarlos, pedir su supresión o limitación, oponerte por tu situación particular al interés legítimo y solicitar portabilidad de datos facilitados en tratamientos automatizados basados en contrato o consentimiento. Puedes retirar el consentimiento en cualquier momento sin afectar al tratamiento lícito anterior.",
+            "Con el RGPD, el plazo de respuesta es de un mes desde la recepción, ampliable en dos por complejidad o número de solicitudes con aviso motivado en el primer mes. Puedes reclamar ante la autoridad de tu residencia habitual, trabajo o lugar de la presunta infracción.",
+            "Si aplica la ley mexicana de protección de datos en posesión de particulares, para acceso, rectificación, cancelación u oposición (ARCO) hay hasta 20 días hábiles para comunicar la decisión y, si procede, 15 más para ejecutarla. Cada plazo puede ampliarse una vez por igual periodo justificado. Puedes solicitar protección ante la Secretaría Anticorrupción y Buen Gobierno."],
+        },
+        {
+          heading: "Decisiones automatizadas",
+          body: ["Las gráficas resumen tus registros, sin analizar visitas. La aplicación no crea perfiles de solvencia ni toma decisiones automatizadas con efectos jurídicos o similares sobre ti."],
         },
       ],
     },
@@ -600,18 +624,29 @@ export const es = {
       title: "Cookies y almacenamiento local",
       items: [
         {
-          heading: "Tema e idioma",
-          body: "Al elegir un tema, el navegador guarda la clave «theme» en localStorage hasta que la cambies o borres los datos del sitio. El idioma forma parte de la dirección y la moneda se guarda en tu perfil.",
+          heading: "Qué utilizamos",
+          body: ["El tema se guarda al elegirlo. Astro conserva la posición para volver a la parte que estabas leyendo. El idioma está en la URL y la moneda en tu cuenta. Al abrir el login o la app, el navegador contacta con Clerk. Las cookies del dominio también pueden viajar en solicitudes posteriores. Los registros del servidor son independientes del almacenamiento del navegador. El código de la app no añade publicidad ni medición de visitas."],
         },
         {
-          heading: "Autenticación",
-          body: "Clerk utiliza cookies para reconocer el navegador y mantener la sesión. Por ejemplo, __session contiene un token de corta duración y __client permite renovarlo. Algunas cookies pueden persistir al cerrar el navegador según la configuración de sesión.",
+          heading: "Inventario",
+          body: ["Se describen las claves del código y las cookies documentadas por Clerk. Su presencia, dominio exacto, sufijos y caducidad dependen del entorno, la sesión y el navegador. Puedes comprobarlos en los datos del sitio."],
+          inventory: true,
         },
         {
-          heading: "Controles del navegador",
-          body: "Puedes cerrar sesión y borrar o bloquear las cookies y los datos del sitio en tu navegador. Esto puede impedir el acceso a tu cuenta o restablecer el tema. Open PRP no incorpora publicidad ni herramientas de análisis de visitas. Las gráficas de la aplicación resumen tus propios registros.",
+          heading: "Cómo gestionar tus preferencias",
+          body: ["Cambia el tema con el botón de la cabecera o del menú. Para volver al tema del sistema elimina la clave de tema y recarga. Cierra sesión antes de borrar las cookies del sitio y del dominio de autenticación. Bloquear el almacenamiento puede impedir el acceso, la persistencia del tema o la restauración de la lectura. No borra tu historial en Turso."],
         },
       ],
+      inventory: {
+        theme: "Open PRP · origen actual. Preferencia visual. Se escribe al elegir claro u oscuro y se lee al cargar. Dura hasta cambiarla o borrar los datos del sitio.",
+        scroll: "Astro · origen actual. Navegación. Al salir y volver guarda y recupera posiciones por secuencia de navegación. Cierra la pestaña o borra el almacenamiento de sesión.",
+        history: "Astro · origen actual. Navegación. Índice y posición al navegar, hasta descartar la entrada del historial. Borra el historial de navegación para eliminarlos.",
+        session: "Clerk · dominio de la app. Autenticación. Token breve para validar solicitudes al iniciar sesión, renovable durante la sesión. Cierra sesión y elimina las cookies del sitio.",
+        client: "Clerk · dominio de su API de autenticación. Autenticación. Identifica al cliente para renovar tokens durante el acceso. Persistente según la configuración de Clerk. Cierra sesión y borra los datos de ese dominio.",
+        updated: "Clerk · dominio de la app. Autenticación. Marca de actualización para comprobar la vigencia al cargar el cliente. Se actualiza con la sesión. Elimínala borrando las cookies del sitio.",
+        handshake: "Clerk · dominio de la app. Autenticación. Cookie temporal durante la sincronización de la sesión. Se consume en el intercambio o se elimina al borrar las cookies.",
+        development: "Clerk · localhost en desarrollo. Autenticación. Sincroniza el navegador local y el dominio de desarrollo al probar el acceso. Su vigencia depende de la instancia. Borra las cookies locales.",
+      },
     },
   },
 

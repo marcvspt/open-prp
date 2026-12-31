@@ -28,10 +28,44 @@ for (const locale of locales) {
     assert.ok(html.includes(`<html lang="${locale}"`));
     assert.match(html, /name="robots" content="noindex"/);
     assert.match(html, /<address\b/);
+    assert.equal(html.match(/<main\b/g)?.length, 1);
+    assert.doesNotMatch(html, /rel="(?:canonical|alternate)"|http-equiv="refresh"|open-prp-auth|<astro-island\b|<script[^>]*src="https?:/i);
+    assert.match(html, /<time datetime="\d{4}-\d{2}-\d{2}"/);
+    const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    const titles = locale === "es"
+      ? ["Información legal", "Términos y condiciones", "Aviso de privacidad", "Cookies y almacenamiento local"]
+      : ["Legal information", "Terms and conditions", "Privacy notice", "Cookies and local storage"];
+    const headings = Array.from(html.matchAll(/<h[12]\b[^>]*>([^<]+)<\/h[12]>/g), m => m[1].trim());
+    assert.deepEqual(headings, titles);
+    const sections = ["terms", "privacy", "cookies"];
+    const blocks = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)];
+    assert.deepEqual(blocks.map(m => m[1].match(/\bid="([^"]+)"/)?.[1]), sections);
+    assert.deepEqual(blocks.map(m => m[2].match(/<h3\b/g)?.length), [5, 6, 3]);
+    for (const [, attrs] of blocks) assert.match(attrs, /tabindex="-1"/);
+    const subheads = Array.from(html.matchAll(/<h3\b[^>]*>([^<]+)<\/h3>/g), m => m[1].trim());
+    assert.deepEqual(subheads, locale === "es" ? [
+      "Objeto y alcance", "Condiciones de uso", "Contenidos y propiedad intelectual", "Disponibilidad y responsabilidad", "Cambios y contacto",
+      "Responsable y contacto", "Datos, finalidades y bases jurídicas", "Destinatarios y transferencias", "Conservación", "Derechos y reclamaciones", "Decisiones automatizadas",
+      "Qué utilizamos", "Inventario", "Cómo gestionar tus preferencias",
+    ] : [
+      "Purpose and scope", "Conditions of use", "Content and intellectual property", "Availability and responsibility", "Changes and contact",
+      "Controller and contact", "Data, purposes and legal bases", "Recipients and transfers", "Retention", "Rights and complaints", "Automated decisions",
+      "What we use", "Inventory", "Managing your preferences",
+    ]);
+    for (const fragment of [footer, html]) {
+      const links = Array.from(fragment.matchAll(/<a\b[^>]*href="([^"]*\/legal\/#[^"]*)"[^>]*>\s*([^<]+)<\/a>/g), m => [m[1], m[2].trim()]);
+      assert.deepEqual(links, sections.map((id, i) => ["/" + locale + "/legal/#" + id, titles[i + 1]]));
+    }
+    const other = locale === "es" ? "en" : "es";
+    assert.ok(html.includes('href="/' + other + '/legal/"'));
+    assert.ok(html.includes('href="/' + locale + '/"'));
+    assert.deepEqual(Array.from(html.matchAll(/<dt\b[^>]*>[^<]*<code>([^<]+)<\/code>/g), m => m[1]),
+      ["theme", "astro:scroll-positions:*", "history.state", "__session", "__client", "__client_uat", "__clerk_handshake", "__clerk_db_jwt"]);
     assert.equal(html.match(/<h1\b/g)?.length, 1);
-    for (const id of ["terms", "privacy", "cookies"]) {
-      assert.ok(footer.includes(`href="/${locale}/legal/#${id}"`), id);
-      assert.ok(html.includes(`id="${id}"`), id);
+    for (const id of sections) {
+      assert.ok(ids.includes(id));
+      assert.ok(ids.includes(id + "-title"));
     }
   });
 
@@ -40,6 +74,10 @@ for (const locale of locales) {
     assert.ok(html.includes(`<html lang="${locale}"`));
     assert.equal(html.match(/<h1\b/g)?.length, 1);
     assert.equal(html.match(/<main\b/g)?.length, 1);
+    assert.doesNotMatch(html, /open-prp-auth|<astro-island\b/);
+    const entries = [...html.matchAll(/<a\b[^>]*href="\/(?:es|en)\/app(?:\/login)?\/?"[^>]*>/g)];
+    assert.ok(entries.length >= 3);
+    for (const [link] of entries) assert.match(link, /data-astro-reload/);
     assert.ok(!html.includes("ClerkLocaleBridge"), "La portada no necesita la isla de Clerk");
     const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
     assert.equal(new Set(ids).size, ids.length, "Hay identificadores duplicados");

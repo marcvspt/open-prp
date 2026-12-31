@@ -52,6 +52,8 @@ export function FormModal({ open, busy = false, onClose, title, children }: Form
   }, [open]);
 
   if (!open) return null;
+  const privacy = typeof document === "undefined" ? null
+    : document.querySelector<HTMLAnchorElement>('#sidebar [data-legal="privacy"]');
 
   return (
     <div ref={overlayRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center">
@@ -64,6 +66,14 @@ export function FormModal({ open, busy = false, onClose, title, children }: Form
           </button>
         </div>
         <div className="min-h-0 overflow-y-auto overscroll-contain wrap-anywhere p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
+          {privacy && (
+            <p className="mb-4 text-sm leading-6 text-string-muted">
+              {t.legal.recordNotice}{" "}
+              <a href={privacy.href} target="_blank" rel="noopener noreferrer" className="text-primary-text underline">
+                {t.legal.privacy.title}<span className="sr-only"> — {t.landing.opensNewTab}</span>
+              </a>
+            </p>
+          )}
           {children}
         </div>
       </div>

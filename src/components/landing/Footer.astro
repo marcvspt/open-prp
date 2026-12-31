@@ -40,7 +40,7 @@ const profiles = [
           <h2 class="mb-1 text-base font-semibold md:mt-2">{title}</h2>
           <ul>
             {links.map(({ href, label }) => (
-              <li><a class="inline-flex min-h-11 items-center text-string-muted underline-offset-4 hover:text-primary-text hover:underline" href={href}>{label}</a></li>
+              <li><a class="inline-flex min-h-11 items-center text-string-muted underline-offset-4 hover:text-primary-text hover:underline" data-astro-reload={!href.startsWith("#")} href={href}>{label}</a></li>
             ))}
           </ul>
         </nav>

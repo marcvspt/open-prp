@@ -1,5 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import LegalLinks from "@/components/ui/LegalLinks.astro";
 import BrandLogo from "@/components/ui/BrandLogo.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getLocaleDict, resolveLocale } from "@/lib/i18n/locale.ts";
@@ -23,6 +24,7 @@ Astro.response.status = 404;
             href={getRelativeLocaleUrl(locale, "/")}>{t.common.backHome}</a>
         </div>
       </div>
+      <div class="mt-5"><LegalLinks /></div>
     </div>
   </main>
 </BaseLayout>

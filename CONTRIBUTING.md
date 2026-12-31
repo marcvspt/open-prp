@@ -92,6 +92,13 @@ Docs(readme): actualiza los requisitos de Node
 
 Estos prefijos son la convención del proyecto. Mantén `Fix:` y `Feature:` en lugar de alternarlos con `fix:` y `feat:`.
 
+## Revisión legal
+
+- [ ] Si cambian proveedores, SDK, campos, cookies, sesión, almacenamiento, bajas, logs, dominios o transferencias, actualizar la [matriz](docs/legal.md), los avisos es/en, la fecha editorial y ambos README.
+- [ ] Verificar finalidad, obligatoriedad, destinatarios, base y plazo por dato. Separar información, contrato y consentimiento. Bloquear usos no exentos antes de aceptar y probar rechazo, cierre, recarga y retirada.
+- [ ] Revisar portada, login, app y errores, los tres enlaces en orden, idioma y fragmentos, acceso sin sesión ni JS, teclado, 320 px, escritorio y ambos temas. No mover los controles de cuenta.
+- [ ] Ejecutar como propietario `pnpm run ci` y `pnpm run check`. Comprobar red, cookies, persistencia, almacenamiento bloqueado, sesión y borrado en entorno aislado. Informar diferencias con producción y omitir datos privados, valores de cookies y URL completas de las evidencias.
+
 ## Entrega
 
 - [ ] Revisa `git status`, `git diff`, `git diff --cached`, los archivos nuevos y `git diff --check`.

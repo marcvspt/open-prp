@@ -8,6 +8,7 @@ import { SITE_DATA } from "@/lib/site.ts";
 
 export interface Props {
   title?: string;
+  auth?: boolean;
 }
 
 const { title } = Astro.props;
@@ -25,6 +26,7 @@ const locale = resolveLocale(Astro.currentLocale);
     <meta name="theme-color" content="#f9fafb" />
     {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
     <title>{pageTitle}</title>
+    {Astro.props.auth && <meta name="open-prp-auth" content="true" />}
     <ClientRouter />
     <slot name="head" />
     <script is:inline>
@@ -32,7 +34,8 @@ const locale = resolveLocale(Astro.currentLocale);
         function applyTheme() {
           var t = "system";
           try {
-            t = localStorage.getItem("theme") || "system";
+            var stored = localStorage.getItem("theme");
+            if (stored === "dark" || stored === "light") t = stored;
           } catch (e) {}
           var dark =
             t === "dark" ||

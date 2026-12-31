@@ -24,9 +24,9 @@ export function initToggleHandler() {
     try {
       await apiFetch(endpoint, { method: "PUT", body: JSON.stringify({ id, [key]: value }) });
       notifyDataChange(module);
-    } catch (error: unknown) {
+    } catch {
       input.checked = !value;
-      console.error("Toggle failed", error);
+      console.error("Toggle failed");
       if (status) status.hidden = false;
     } finally {
       input.disabled = false;
