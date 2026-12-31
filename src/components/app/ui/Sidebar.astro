@@ -1,6 +1,6 @@
 ---
 import { Show, UserButton } from "@clerk/astro/components";
-import { getRelativeLocaleUrl } from "astro:i18n";
+import LegalLinks from "@/components/ui/LegalLinks.astro";
 import Preferences from "@/components/ui/Preferences.astro";
 import CurrencySelect from "@/components/app/ui/CurrencySelect.tsx";
 import MenuHeading from "@/components/ui/MenuHeading.astro";
@@ -86,9 +86,7 @@ const APP_LINKS = getAppNavigation(locale, t).map((group) => ({
           </>
         ))
       }
-      <a href={getRelativeLocaleUrl(locale, "/legal/")} class="flex min-h-11 items-center rounded-xl px-3 text-sm text-string-muted hover:bg-nav-hover hover:text-primary-text">
-        {t.legal.title}
-      </a>
+      <LegalLinks sidebar />
       <a href={SITE_LINKS.repository} target="_blank" rel="noopener" class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base text-nav hover:bg-nav-hover lg:hidden">
         <GithubIcon aria-hidden="true" class="size-5" />
         {t.nav.ariaGithub}

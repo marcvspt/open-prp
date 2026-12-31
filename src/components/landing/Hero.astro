@@ -22,7 +22,7 @@ const income = 25000;
     <h1 class="text-balance text-[clamp(2rem,10vw,2.75rem)] sm:text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.04] font-bold tracking-tight">{copy.heroTitle}</h1>
     <p class="mt-4 max-w-lg text-base sm:mt-6 sm:text-lg leading-relaxed text-string-muted">{copy.heroDescription}</p>
     <div class="mt-5 flex flex-col gap-1 sm:mt-8 sm:gap-3 sm:flex-row sm:flex-wrap">
-      <a class="landing-action" href={getRelativeLocaleUrl(locale, "/app")}>
+      <a class="landing-action" data-astro-reload href={getRelativeLocaleUrl(locale, "/app")}>
         {copy.ctaStart}<ArrowRightIcon aria-hidden="true" class="size-5" />
       </a>
       <a href="#features" class="inline-flex min-h-12 items-center justify-center rounded-lg px-5 font-semibold text-primary-text hover:bg-primary-bg">{copy.ctaMore}</a>

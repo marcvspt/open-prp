@@ -10,8 +10,8 @@ export default function ClerkLocaleBridge({ locale }: ClerkLocaleBridgeProps) {
   useEffect(() => {
     try {
       updateClerkOptions({ localization: getClerkLocalization(locale) });
-    } catch (e: unknown) {
-      console.error(e);
+    } catch {
+      console.error("Clerk localization failed");
     }
   }, [locale]);
 

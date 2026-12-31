@@ -123,7 +123,7 @@ El build prerenderiza la landing `[locale]/index.astro` en ambos idiomas y el ar
 
 Si falla un cambio de mes en el Dashboard, Resumen y Analíticas conservan los datos anteriores. El aviso identifica el mes que sigue visible y permite reintentar la consulta.
 
-Páginas públicas: `/es`, `/en`, `/es/app/login` y `/en/app/login`; `/` redirige a `/es/`. Hooks de React desde `@clerk/astro/react` (no `@clerk/clerk-react`).
+Páginas públicas: `/es/`, `/en/`, `/es/legal/`, `/en/legal/`, `/es/app/login` y `/en/app/login`; `/` redirige a `/es/`. Hooks de React desde `@clerk/astro/react` (no `@clerk/clerk-react`).
 
 #### Localización de componentes de Clerk
 
@@ -511,9 +511,9 @@ Los 14 archivos crean las tablas e índices ausentes con `IF NOT EXISTS`. Las ta
 
 ### Seed (`db/seed.js`)
 
-El propietario ejecuta `pnpm run db:seed:dev --dry-run` y, tras confirmar el destino, `pnpm run db:seed:dev`. En producción corresponden `pnpm run db:seed:prod --dry-run` y `pnpm run db:seed:prod`. Con `--help` se muestra la ayuda sin leer archivos.
+El propietario ejecuta `pnpm run db:seed:dev --dry-run` y, tras confirmar el destino, `pnpm run db:seed:dev`. En producción corresponden `pnpm run db:seed:prod --dry-run` y `pnpm run db:seed:prod`. Node necesita el archivo del destino incluso para mostrar la ayuda con `--help`.
 
-[package.json](package.json) fija `.env.development` y `.env.production` respectivamente. No pases rutas al invocar los comandos. La semilla usa `parseEnv` solo sobre el archivo indicado e ignora las credenciales heredadas. Exige una URL remota `libsql://` o `https://` sin credenciales y un token no vacío. La simulación comprueba esos valores y los insumos locales sin crear cliente, ejecutar SQL ni verificar permisos. El nombre del archivo no acredita la identidad de la base.
+[package.json](package.json) carga `.env.development` y `.env.production` respectivamente con `node --env-file`. No pases rutas al invocar los comandos. Si la URL o el token de Turso del proceso difieren del archivo, la semilla se detiene. Exige una URL remota `libsql://` o `https://` sin credenciales y un token no vacío. La simulación comprueba esos valores y los insumos locales sin crear cliente, ejecutar SQL ni verificar permisos. El nombre del archivo no acredita la identidad de la base.
 
 Sin `--dry-run`, se aplica cada archivo completo en orden 01–14 y luego el catálogo en un lote de escritura. Un error detiene el proceso con salida no exitosa. Los esquemas anteriores pueden haber quedado aplicados. Corrige la causa antes de repetir. Solo se agregan nombres globales ausentes (`user_id IS NULL` y `type = 'global'`), sin modificar IDs, secuencias ni registros personales. Las migraciones se gestionan aparte.
 
@@ -587,7 +587,9 @@ Todos los handlers de factory están envueltos en `withErrorHandling` y leen el 
 
 ## Seguridad y privacidad
 
-La portada y el login enlazan los términos, la privacidad y las cookies en `/es/legal/` y `/en/legal/`. La app enlaza la misma página. Se prerenderiza con `noindex` y queda fuera del sitemap.
+Portada, login, menú privado y errores enlazan directamente a `#terms`, `#privacy` y `#cookies` de `/es/legal/` y `/en/legal/`. El HTML se prerenderiza sin sesión, con `noindex`, sin canónica ni alternates SEO y fuera del sitemap. El selector legal conserva solo esos fragmentos. [Inventario y fecha](src/lib/legal.ts) y [matriz de evidencia y bloqueos](docs/legal.md).
+
+El cliente de Clerk se inicia en login y app. El servidor vincula la identidad con un perfil en Turso, donde se guardan la moneda y los registros. El cierre de sesión y la baja de identidad no eliminan el historial local. Eliminar una recurrencia conserva los meses hasta el actual y los pagados. El navegador recuerda el tema al elegirlo y Astro restaura posiciones de lectura. Las gráficas resumen datos de la cuenta.
 
 Antes de publicar, sustituye el alias y el contacto provisional de LinkedIn configurando `PRIVACY_CONTACT` en `src/lib/site.ts` con la identidad legal, el país y un correo público atendido. Revisa en ambos diccionarios `legal.privacy` y `legal.cookies` según las bases jurídicas, los plazos reales (incluidos registros y copias), las regiones, las garantías de transferencia y el procedimiento para borrar datos en Clerk y Turso por separado.
 
@@ -620,7 +622,9 @@ pnpm run ci
 pnpm run security
 ```
 
-`ci` se detiene en el primer error. El último build deja en `dist/` un origen y una clave pública ficticios. Vuelve a compilar con tu configuración antes de publicar. Ninguna suite requiere `.env.test`. La prueba de la semilla usa archivos temporales ficticios, un cliente simulado y libSQL en memoria.
+`test`, `test:site`, `ci` y `security` usan `node --env-file=scripts/checks/test.env`. Este archivo versionado define `NODE_ENV=test` por defecto y no debe contener secretos. Las variables del proceso tienen prioridad.
+
+`ci` se detiene en el primer error. El último build deja en `dist/` un origen y una clave pública ficticios. Vuelve a compilar con tu configuración antes de publicar. La prueba de la semilla usa archivos temporales ficticios, un cliente simulado y libSQL en memoria.
 
 `security` comprueba Docker y devuelve un código distinto de cero si falla algún análisis. Puedes repetir uno con `pnpm run security audit`, `pnpm run security bearer` o `pnpm run security trufflehog`. Solo audit funciona sin Docker. Si el motor no responde, inicia Docker Desktop o Docker Engine y revisa `docker info`.
 
@@ -647,7 +651,7 @@ En cada push y pull request, [Integridad del sitio](.github/workflows/ci.yml) in
 - `@libsql/client/web` compatible con Netlify Functions.
 - Origen de producción (`SITE_URL`) recomendado para Open PRP en su dominio actual, `https://oprp.marcvspt.tech`.
 
-El entorno de build usa Node 26 mediante [`.nvmrc`](.nvmrc). Configura las variables de build y de Functions en Netlify por separado. El despliegue no ejecuta la semilla.
+Selecciona Node 26 para el build en Netlify. Configura las variables de build y de Functions en Netlify por separado. El despliegue no ejecuta la semilla.
 
 ## Solución de problemas
 

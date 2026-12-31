@@ -105,7 +105,7 @@ export async function refreshCurrentSection(module: string) {
         showStatus("idle");
         return;
       }
-      console.error("Section refresh failed", error);
+      console.error("Section refresh failed");
       showStatus("error", module === "dashboard" ? region.dataset.monthError : undefined);
     }
   } finally {

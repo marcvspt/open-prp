@@ -20,13 +20,15 @@ const { userId } = Astro.locals.auth();
 if (userId) return Astro.redirect(dashboardUrl);
 ---
 
-<BaseLayout title={`${t.common.login}`}>
+<BaseLayout auth title={`${t.common.login}`}>
   <meta slot="head" name="robots" content="noindex" />
   <ClerkLocaleBridge client:load locale={locale} />
   <main class="flex items-center justify-center min-h-dvh bg-surface px-4 py-8">
     <div class="w-full max-w-xs text-center space-y-4">
       <h1 class="flex justify-center"><BrandLogo class="h-10" /></h1>
       <p class="text-string-muted">{SITE_DATA.fullName}</p>
+      <p class="text-sm leading-6 text-string-muted">{t.legal.loginNotice}</p>
+      <LegalLinks />
       <div class="flex flex-wrap justify-center gap-2">
         <SignInButton mode="modal" fallbackRedirectUrl={dashboardUrl} asChild>
           <button
@@ -43,10 +45,9 @@ if (userId) return Astro.redirect(dashboardUrl);
           >
         </SignUpButton>
       </div>
-      <LegalLinks />
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <a
-          href={homeUrl}
+          href={homeUrl} data-astro-reload
           class="inline-flex min-h-11 items-center text-sm text-string-muted underline-offset-4 hover:underline hover:text-primary-text"
           >{t.common.backHome}</a
         >
@@ -55,3 +56,7 @@ if (userId) return Astro.redirect(dashboardUrl);
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  import "virtual:open-prp-clerk-page";
+</script>

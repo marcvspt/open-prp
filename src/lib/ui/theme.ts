@@ -33,7 +33,8 @@ export function getSavedTheme(): Theme {
 
 export function saveTheme(pref: Theme): void {
   try {
-    localStorage.setItem(STORAGE_KEY, pref);
+    if (pref === "system") localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, pref);
   } catch {
     // localStorage unavailable
   }

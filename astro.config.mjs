@@ -27,6 +27,47 @@ if (site && (!/^https?:\/\//.test(site) || new URL(site).origin !== site.replace
   throw new Error('SITE_URL debe ser un origen HTTP o HTTPS sin rutas.');
 }
 
+// Clerk 4.2.1 injects a page script even on static documents. Keep its original
+// modules and lifecycle, but only boot them in layouts that request authentication.
+const auth = clerk({
+  afterSignOutUrl: "/es/app/login",
+  localization: getClerkLocalization(DEFAULT_LOCALE),
+  prefetchUI: true,
+  telemetry: { disabled: true },
+});
+const setup = auth.hooks["astro:config:setup"];
+if (!setup) throw new Error("Missing Clerk setup");
+auth.hooks["astro:config:setup"] = (context) => {
+  /** @type {Map<string, string>} */
+  const modules = new Map();
+  context.updateConfig({
+    vite: {
+      plugins: [{
+        name: "open-prp-clerk",
+        /** @param {string} id */
+        resolveId(id) {
+          if (modules.has(id)) return "\0" + id;
+        },
+        /** @param {string} id */
+        load(id) {
+          if (id.startsWith("\0")) return modules.get(id.slice(1));
+        },
+      }],
+    },
+  });
+  return setup({
+    ...context,
+    injectScript(stage, source) {
+      if (stage !== "page" && stage !== "before-hydration") throw new Error("Unexpected Clerk script");
+      const id = "virtual:open-prp-clerk-" + stage;
+      modules.set(id, source);
+      if (stage === "before-hydration") {
+        context.injectScript(stage, `if (document.querySelector('meta[name="open-prp-auth"]')) await import("${id}");`);
+      }
+    },
+  });
+};
+
 export default defineConfig({
   output: "server",
 
@@ -49,12 +90,7 @@ export default defineConfig({
 
   integrations: [react(), !!site && sitemap({
     filter: (page) => /^\/(es|en)\/?$/.test(new URL(page).pathname),
-  }), clerk({
-    afterSignOutUrl: "/es/app/login",
-    localization: getClerkLocalization(DEFAULT_LOCALE),
-    prefetchUI: true,
-    telemetry: { disabled: true },
-  })],
+  }), auth],
 
   vite: {
     plugins: [tailwindcss(), svgr()],

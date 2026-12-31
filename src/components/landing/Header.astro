@@ -43,7 +43,7 @@ const LANDING_LINKS = getLandingNavigation(t);
           <ArrowRightIcon aria-hidden="true" class="ms-auto size-5 -rotate-45 text-string-muted lg:hidden" />
         </a>
         <div class="lg:hidden"><SupportPopover id="landing-support-mobile" locale={locale} mobile /></div>
-        <a href={loginHref} class="action-primary my-4 flex min-h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 font-semibold lg:my-0 lg:min-h-10 lg:whitespace-nowrap lg:text-sm">
+        <a href={loginHref} data-astro-reload class="action-primary my-4 flex min-h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 font-semibold lg:my-0 lg:min-h-10 lg:whitespace-nowrap lg:text-sm">
           {t.common.login}
         </a>
         <div class="max-lg:border-t max-lg:border-border max-lg:pt-5">

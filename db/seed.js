@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { parseArgs, parseEnv } from "node:util";
 
 const help = `pnpm run db:seed:dev [--dry-run]   (archivo interno .env.development)
@@ -7,8 +7,12 @@ pnpm run db:seed:prod [--dry-run]  (archivo interno .env.production)
 Sin --dry-run se aplican los esquemas y el catálogo. Verifica la base de destino.
 --dry-run comprueba los archivos locales sin conectar. --help muestra esta ayuda.`;
 
-function readConfig(file) {
-  const env = parseEnv(readFileSync(file, "utf8"));
+function readConfig(file, env) {
+  // Node da prioridad al entorno heredado. Evita escribir con credenciales de otro destino.
+  const source = parseEnv(readFileSync(file, "utf8"));
+  if (env.TURSO_DB_URL !== source.TURSO_DB_URL || env.TURSO_DB_TOKEN !== source.TURSO_DB_TOKEN) {
+    throw new Error("Environment mismatch");
+  }
   const url = env.TURSO_DB_URL?.trim();
   const authToken = env.TURSO_DB_TOKEN?.trim();
   if (!authToken || !url || !/^(libsql|https):\/\/[^/?#@\s\\]+\/?$/.test(url)) {
@@ -110,7 +114,7 @@ async function connect(config) {
   return createClient(config);
 }
 
-export async function main(args, create = connect, output = console) {
+export async function main(args, create = connect, output = console, env = process.env, cwd = process.cwd()) {
   let failure = "Argumentos inválidos. Consulta la ayuda de tu destino con --help.";
   try {
     const { values, positionals } = parseArgs({
@@ -121,16 +125,16 @@ export async function main(args, create = connect, output = console) {
       output.log(help);
       return 0;
     }
-    const [destination, file] = positionals;
+    const [destination] = positionals;
     const expected = destination === "dev" ? ".env.development" : destination === "prod" ? ".env.production" : null;
-    if (positionals.length !== 2 || !expected || basename(file) !== expected) throw new Error();
+    if (positionals.length !== 1 || !expected) throw new Error();
     if (values.help) {
       output.log(help);
       return 0;
     }
 
-    failure = `Revisa la lectura de ${expected}, TURSO_DB_URL y TURSO_DB_TOKEN.`;
-    const config = readConfig(file);
+    failure = `Revisa ${expected} y comprueba que el entorno no sobrescriba TURSO_DB_URL ni TURSO_DB_TOKEN.`;
+    const config = readConfig(join(cwd, expected), env);
     failure = "Revisa los 14 esquemas de db/schemas y el catálogo.";
     const schemas = readSchemas();
     const statements = catalog();
